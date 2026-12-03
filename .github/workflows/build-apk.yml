@@ -47,8 +47,6 @@ jobs:
 
           node-version: "22"
 
-          cache: npm
-
 
       - name: 🤖 Setup Android SDK
 
