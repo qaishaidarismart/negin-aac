@@ -1,0 +1,23 @@
+{
+  "name": "negin-aac",
+  "version": "1.0.0",
+  "description": "Negin AAC - Dari Augmentative and Alternative Communication",
+  "main": "index.js",
+
+  "scripts": {
+    "build": "cordova build android",
+    "android": "cordova build android"
+  },
+
+  "author": "Qais Haidari",
+
+  "license": "MIT",
+
+  "devDependencies": {
+
+    "cordova": "^13.0.0",
+
+    "cordova-android": "15.1.0"
+
+  }
+}
