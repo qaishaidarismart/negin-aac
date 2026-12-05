@@ -343,21 +343,52 @@ function updateSentence() {
 }
 
 
-/* تبدیل متن به صدا */
+/* تبدیل متن به صدا — اول پلاگین بومی اندروید (TTS)، بعد صدای مرورگر */
 
 function speak(text) {
+  
+    if (window.TTS && typeof window.TTS.speak === "function") {
+      
+          window.TTS.speak(
+            {
+                      text: text,
+                      locale: "fa-IR",
+                      rate: 0.75
+            },
+                  function () {},
+                  function () {
+                            speakWeb(text);
+                  }
+                );
+      
+          return;
+      
+    }
+  
+    speakWeb(text);
+  
+}
 
-  if (!("speechSynthesis" in window)) {
 
-    alert(
-      "دستگاه شما از پخش صدا پشتیبانی نمی‌کند."
-    );
-
-    return;
-
-  }
-
-
+function speakWeb(text) {
+  
+    if !("speechSynthesis" in window)) {
+      
+          if !(window.__ttsWarned) {
+            
+                  window.__ttsWarned = true;
+            
+                  alert(
+                            "دستگاه شما از پخش صدا پشتیبانی نمی‌کند. لطفاً Google Text-to-Speech را نصب کنید."
+                          );
+            
+          }
+      
+          return;
+      
+    }
+  
+  
   speechSynthesis.cancel();
 
 
