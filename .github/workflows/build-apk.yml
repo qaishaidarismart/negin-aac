@@ -48,11 +48,6 @@ jobs:
           node-version: "22"
 
 
-      - name: 🤖 Setup Android SDK
-
-        uses: android-actions/setup-android@v3
-
-
       - name: 📦 Install Android SDK 36
 
         run: |
