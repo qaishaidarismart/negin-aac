@@ -1,6 +1,6 @@
 {
   "name": "negin-aac",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Negin AAC - Dari Augmentative and Alternative Communication",
   "main": "index.js",
 
@@ -13,11 +13,33 @@
 
   "license": "MIT",
 
+  "dependencies": {
+
+    "cordova-plugin-tts": "^0.2.3"
+
+  },
+
   "devDependencies": {
 
     "cordova": "^13.0.0",
 
     "cordova-android": "15.1.0"
+
+  },
+
+  "cordova": {
+
+    "plugins": {
+
+      "cordova-plugin-tts": {}
+
+    },
+
+    "platforms": [
+
+      "android"
+
+    ]
 
   }
 }
