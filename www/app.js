@@ -1,308 +1,587 @@
-const symbols = [
-
-  {
-    id: "water",
-    title: "آب",
-    category: "نوشیدنی",
-    emoji: "💧"
-  },
-
-  {
-    id: "milk",
-    title: "شیر",
-    category: "نوشیدنی",
-    emoji: "🥛"
-  },
-
-  {
-    id: "tea",
-    title: "چای",
-    category: "نوشیدنی",
-    emoji: "🍵"
-  },
-
-  {
-    id: "juice",
-    title: "آبمیوه",
-    category: "نوشیدنی",
-    emoji: "🧃"
-  },
-
-  {
-    id: "food",
-    title: "غذا",
-    category: "غذا",
-    emoji: "🍲"
-  },
-
-  {
-    id: "bread",
-    title: "نان",
-    category: "غذا",
-    emoji: "🍞"
-  },
-
-  {
-    id: "rice",
-    title: "برنج",
-    category: "غذا",
-    emoji: "🍚"
-  },
-
-  {
-    id: "apple",
-    title: "سیب",
-    category: "غذا",
-    emoji: "🍎"
-  },
-
-  {
-    id: "mother",
-    title: "مادر",
-    category: "افراد",
-    emoji: "👩"
-  },
-
-  {
-    id: "father",
-    title: "پدر",
-    category: "افراد",
-    emoji: "👨"
-  },
-
-  {
-    id: "brother",
-    title: "برادر",
-    category: "افراد",
-    emoji: "👦"
-  },
-
-  {
-    id: "sister",
-    title: "خواهر",
-    category: "افراد",
-    emoji: "👧"
-  },
-
-  {
-    id: "teacher",
-    title: "معلم",
-    category: "افراد",
-    emoji: "👩‍🏫"
-  },
-
-  {
-    id: "toilet",
-    title: "تشناب",
-    category: "نیازها",
-    emoji: "🚻"
-  },
-
-  {
-    id: "sleep",
-    title: "خواب",
-    category: "نیازها",
-    emoji: "😴"
-  },
-
-  {
-    id: "help",
-    title: "کمک",
-    category: "نیازها",
-    emoji: "🆘"
-  },
-
-  {
-    id: "yes",
-    title: "بلی",
-    category: "نیازها",
-    emoji: "✅"
-  },
-
-  {
-    id: "no",
-    title: "نخیر",
-    category: "نیازها",
-    emoji: "❌"
-  },
-
-  {
-    id: "happy",
-    title: "خوشحال",
-    category: "احساسات",
-    emoji: "😊"
-  },
-
-  {
-    id: "sad",
-    title: "غمگین",
-    category: "احساسات",
-    emoji: "😢"
-  },
-
-  {
-    id: "angry",
-    title: "عصبانی",
-    category: "احساسات",
-    emoji: "😡"
-  },
-
-  {
-    id: "afraid",
-    title: "ترسیده",
-    category: "احساسات",
-    emoji: "😨"
-  },
-
-  {
-    id: "pain",
-    title: "درد",
-    category: "سلامت",
-    emoji: "🤕"
-  },
-
-  {
-    id: "doctor",
-    title: "دکتر",
-    category: "سلامت",
-    emoji: "👨‍⚕️"
-  },
-
-  {
-    id: "medicine",
-    title: "دوا",
-    category: "سلامت",
-    emoji: "💊"
-  },
-
-  {
-    id: "hospital",
-    title: "شفاخانه",
-    category: "سلامت",
-    emoji: "🏥"
-  },
-
-  {
-    id: "home",
-    title: "خانه",
-    category: "مکان‌ها",
-    emoji: "🏠"
-  },
-
-  {
-    id: "school",
-    title: "مکتب",
-    category: "مکان‌ها",
-    emoji: "🏫"
-  },
-
-  {
-    id: "park",
-    title: "پارک",
-    category: "مکان‌ها",
-    emoji: "🌳"
-  }
-
-];
+/* نگین AAC v2.0.0
+   ۲۲ بخش، ۱۳۲ آیتم — دکمه‌های بزرگ شیشه‌ای، جریان دوضربه‌ای،
+   آموزش املا با انیمیشن، جستجو، ورود با شماره تماس (واتساپ رایگان / پیامک)،
+   رمز ادمین و صفحهٔ مدیریت کامل. همهٔ متن‌ها دری.
+   داده‌ها از items.js (پیش‌فرض) + localStorage (تغییرهای ادمین). */
 
 
-let sentence = [];
+/* ================= داده ================= */
 
-let currentCategory = "همه";
+const LS_DATA = "negin2.data";
+const LS_VERIFIED = "negin2.verified";
+const LS_PHONE = "negin2.phone";
+const LS_OTP = "negin2.otp";
+const LS_OTP_PHONE = "negin2.otpPhone";
+const LS_PIN = "negin2.adminPin";
+const LS_PIN_SETUP = "negin2.pinSetup";
+const LS_PIN_DEFAULT = "negin2.pinDefault";
 
-
-function loadList(key) {
-
-  try {
-
-    return JSON.parse(
-      localStorage.getItem(key) || "[]"
-    );
-
-  } catch {
-
-    return [];
-
-  }
-
-}
+const DEFAULT_PIN = "1234";
 
 
-function saveList(key, value) {
+function cloneDefaults() {
 
-  localStorage.setItem(
-    key,
-    JSON.stringify(value)
+  return JSON.parse(
+    JSON.stringify(
+      NEGN_DEFAULTS.categories
+    )
   );
 
 }
 
 
-let favorites =
-  loadList("neginFavorites");
+function loadData() {
+
+  try {
+
+    const raw =
+      localStorage.getItem(LS_DATA);
+
+    if (!raw) {
+
+      return cloneDefaults();
+
+    }
 
 
-let recent =
-  loadList("neginRecent");
+    const parsed =
+      JSON.parse(raw);
 
 
-/* نمایش کلمات */
+    if (
+      !Array.isArray(parsed) ||
+      !parsed.length
+    ) {
 
-function renderSymbols(list = symbols) {
+      return cloneDefaults();
 
-  const grid =
-    document.getElementById("aacGrid");
-
-  grid.innerHTML = "";
+    }
 
 
-  if (list.length === 0) {
+    const ok =
+      parsed.every(
+        cat =>
+          cat &&
+          typeof cat.name === "string" &&
+          Array.isArray(cat.items)
+      );
 
-    grid.innerHTML =
-      '<div class="empty">کلمه‌ای پیدا نشد.</div>';
+
+    return ok
+      ? parsed
+      : cloneDefaults();
+
+  } catch (e) {
+
+    return cloneDefaults();
+
+  }
+
+}
+
+
+function saveData() {
+
+  localStorage.setItem(
+    LS_DATA,
+    JSON.stringify(store.categories)
+  );
+
+}
+
+
+let store = {
+
+  categories: loadData()
+
+};
+
+
+function findCategory(catId) {
+
+  return store.categories.find(
+    cat => cat.id === catId
+  ) || null;
+
+}
+
+
+function findItem(catId, itemId) {
+
+  const cat = findCategory(catId);
+
+  if (!cat) {
+
+    return null;
+
+  }
+
+
+  return cat.items.find(
+    item => item.id === itemId
+  ) || null;
+
+}
+
+
+function countItems() {
+
+  return store.categories.reduce(
+    (sum, cat) => sum + cat.items.length,
+    0
+  );
+
+}
+
+
+/* ================= ابزارهای کوچک ================= */
+
+function $(id) {
+
+  return document.getElementById(id);
+
+}
+
+
+function escapeHtml(text) {
+
+  return String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
+}
+
+
+/* عددهای دری/عربی ← لاتین */
+
+function normalizeDigits(text) {
+
+  return String(text)
+    .replace(/[۰-۹]/g, d => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
+    .replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+
+}
+
+
+/* عددهای لاتین ← دری (برای متن پیامک/واتساپ) */
+
+function toDariDigits(text) {
+
+  const dari = "۰۱۲۳۴۵۶۷۸۹";
+
+  return String(text)
+    .replace(/[0-9]/g, d => dari[Number(d)]);
+
+}
+
+
+/* یکسان‌سازی متن برای جستجو: عدد، ی/ک عربی، نیم‌فاصله */
+
+function normText(text) {
+
+  return normalizeDigits(String(text))
+    .replace(/ي/g, "ی")
+    .replace(/ك/g, "ک")
+    .replace(/‌/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+}
+
+
+function newId(prefix) {
+
+  return prefix +
+    Date.now().toString(36) +
+    Math.floor(Math.random() * 1000);
+
+}
+
+
+/* حروف املا: فاصله و نیم‌فاصله حذف می‌شوند */
+
+function spellingLetters(name) {
+
+  return [...String(name)].filter(
+    ch =>
+      ch !== " " &&
+      ch !== "‌" &&
+      ch !== "‍"
+  );
+
+}
+
+
+/* ================= صدا — اول پلاگین بومی، بعد مرورگر (مثل v1.0.1) ================= */
+
+function speak(text) {
+
+  if (window.TTS && typeof window.TTS.speak === "function") {
+
+    window.TTS.speak(
+      {
+        text: text,
+        locale: "fa-IR",
+        rate: 0.75
+      },
+      function () {},
+      function () {
+        speakWeb(text);
+      }
+    );
+
+    return;
+
+  }
+
+  speakWeb(text);
+
+}
+
+
+function speakWeb(text) {
+
+  if (!("speechSynthesis" in window)) {
+
+    if (!window.__ttsWarned) {
+
+      window.__ttsWarned = true;
+
+      alert(
+        "دستگاه شما از پخش صدا پشتیبانی نمی‌کند. لطفاً Google Text-to-Speech را نصب کنید."
+      );
+
+    }
 
     return;
 
   }
 
 
-  list.forEach(symbol => {
+  speechSynthesis.cancel();
+
+
+  const utterance =
+    new SpeechSynthesisUtterance(text);
+
+  utterance.lang = "fa-IR";
+
+  utterance.rate = 0.75;
+
+  utterance.pitch = 1;
+
+  speechSynthesis.speak(utterance);
+
+}
+
+
+/* نسخهٔ promise برای زنجیرهٔ املا: هر حرف بعد از تمام شدن حرف قبل */
+
+function speakAsync(text, maxMs) {
+
+  maxMs = maxMs || 4000;
+
+  return new Promise(function (resolve) {
+
+    let done = false;
+
+    function finish() {
+
+      if (!done) {
+
+        done = true;
+
+        resolve();
+
+      }
+
+    }
+
+
+    if (window.TTS && typeof window.TTS.speak === "function") {
+
+      window.TTS.speak(
+        {
+          text: text,
+          locale: "fa-IR",
+          rate: 0.75
+        },
+        finish,
+        function () {
+
+          speakWebAsync(text, maxMs)
+            .then(finish);
+
+        }
+      );
+
+      setTimeout(finish, maxMs);
+
+    } else {
+
+      speakWebAsync(text, maxMs)
+        .then(finish);
+
+    }
+
+  });
+
+}
+
+
+function speakWebAsync(text, maxMs) {
+
+  return new Promise(function (resolve) {
+
+    if (!("speechSynthesis" in window)) {
+
+      resolve();
+
+      return;
+
+    }
+
+
+    const utterance =
+      new SpeechSynthesisUtterance(text);
+
+    utterance.lang = "fa-IR";
+
+    utterance.rate = 0.75;
+
+
+    let done = false;
+
+    function finish() {
+
+      if (!done) {
+
+        done = true;
+
+        resolve();
+
+      }
+
+    }
+
+
+    utterance.onend = finish;
+
+    utterance.onerror = finish;
+
+
+    setTimeout(
+      function () {
+
+        try {
+
+          speechSynthesis.cancel();
+
+        } catch (e) {}
+
+        finish();
+
+      },
+      maxMs || 4000
+    );
+
+
+    try {
+
+      speechSynthesis.cancel();
+
+      speechSynthesis.speak(utterance);
+
+    } catch (e) {
+
+      finish();
+
+    }
+
+  });
+
+}
+
+
+function stopSpeech() {
+
+  try {
+
+    if ("speechSynthesis" in window) {
+
+      speechSynthesis.cancel();
+
+    }
+
+  } catch (e) {}
+
+
+  try {
+
+    if (
+      window.TTS &&
+      typeof window.TTS.stop === "function"
+    ) {
+
+      window.TTS.stop();
+
+    }
+
+  } catch (e) {}
+
+}
+
+
+/* ================= ناوبری بین صفحه‌ها ================= */
+
+let speechToken = 0;
+
+let currentCategoryId = null;
+
+let currentItem = null;
+
+let returnTo = "home";
+
+
+function showView(viewId) {
+
+  speechToken++;
+
+  stopSpeech();
+
+
+  document
+    .querySelectorAll(".view")
+    .forEach(function (section) {
+
+      section.hidden =
+        section.id !== viewId;
+
+    });
+
+
+  window.scrollTo(0, 0);
+
+}
+
+
+function goHome() {
+
+  if (!isVerified()) {
+
+    showOtpView();
+
+    return;
+
+  }
+
+
+  if (!isPinSetupDone()) {
+
+    showView("view-pinsetup");
+
+    return;
+
+  }
+
+
+  armedCategoryId = null;
+
+  renderCategories();
+
+  onSearchInput();
+
+  showView("view-home");
+
+}
+
+
+function goBackFromItem() {
+
+  if (returnTo === "category" && currentCategoryId) {
+
+    openCategory(currentCategoryId);
+
+    return;
+
+  }
+
+
+  /* از جستجو آمده بود: جستجو را نگه دار */
+
+  goHome();
+
+}
+
+
+/* ================= صفحهٔ اصلی — بخش‌ها (دوضربه‌ای) ================= */
+
+let armedCategoryId = null;
+
+
+function renderCategories() {
+
+  const grid = $("categoryGrid");
+
+  grid.innerHTML = "";
+
+
+  if (!store.categories.length) {
+
+    grid.innerHTML =
+      '<div class="empty">هنوز بخشی نیست. از صفحهٔ مدیریت بخش اضافه کنید.</div>';
+
+    return;
+
+  }
+
+
+  store.categories.forEach(function (cat) {
 
     const button =
       document.createElement("button");
 
-    button.className = "symbol";
-
     button.type = "button";
+
+    button.className =
+      "cat-tile" +
+      (armedCategoryId === cat.id
+        ? " armed"
+        : "");
 
     button.setAttribute(
       "aria-label",
-      symbol.title
+      cat.name
     );
 
 
-    button.innerHTML = `
-
-      <span
-        class="symbol-emoji"
-        aria-hidden="true"
-      >
-        ${symbol.emoji}
-      </span>
-
-      <span>
-        ${symbol.title}
-      </span>
-
-    `;
+    const badge =
+      armedCategoryId === cat.id
+        ? '<span class="cat-hint-badge">یک بار دیگر فشار دهید</span>'
+        : "";
 
 
-    button.onclick = () =>
-      addWord(symbol);
+    button.innerHTML =
+      '<span class="cat-icon" aria-hidden="true">' +
+        escapeHtml(cat.icon || "📁") +
+      "</span>" +
+      '<span class="cat-name">' +
+        escapeHtml(cat.name) +
+      "</span>" +
+      '<span class="cat-count">' +
+        cat.items.length +
+        " کلمه</span>" +
+      badge;
 
 
-    button.ondblclick = () =>
-      toggleFavorite(symbol);
+    button.onclick = function () {
+
+      onCategoryTap(cat.id);
+
+    };
 
 
     grid.appendChild(button);
@@ -312,327 +591,1774 @@ function renderSymbols(list = symbols) {
 }
 
 
-/* افزودن کلمه */
+function onCategoryTap(catId) {
 
-function addWord(symbol) {
+  const cat = findCategory(catId);
 
-  sentence.push(symbol.title);
+  if (!cat) {
 
-  updateSentence();
+    return;
 
-  speak(symbol.title);
-
-  addRecent(symbol);
-
-}
+  }
 
 
-/* نمایش جمله */
+  /* ضربهٔ دوم روی همان بخش → باز کردن */
 
-function updateSentence() {
+  if (armedCategoryId === catId) {
 
-  const element =
-    document.getElementById("sentence");
+    armedCategoryId = null;
 
+    openCategory(catId);
 
-  element.textContent =
-    sentence.length
-      ? sentence.join(" ")
-      : "جمله خود را بسازید";
+    return;
 
-}
+  }
 
 
-/* تبدیل متن به صدا — اول پلاگین بومی اندروید (TTS)، بعد صدای مرورگر */
+  /* ضربهٔ اول → نام + راهنما را بگو و دکمه را برجسته کن */
 
-function speak(text) {
-  
-    if (window.TTS && typeof window.TTS.speak === "function") {
-      
-          window.TTS.speak(
-            {
-                      text: text,
-                      locale: "fa-IR",
-                      rate: 0.75
-            },
-                  function () {},
-                  function () {
-                            speakWeb(text);
-                  }
-                );
-      
-          return;
-      
-    }
-  
-    speakWeb(text);
-  
-}
+  armedCategoryId = catId;
 
+  renderCategories();
 
-function speakWeb(text) {
-  
-    if !("speechSynthesis" in window)) {
-      
-          if !(window.__ttsWarned) {
-            
-                  window.__ttsWarned = true;
-            
-                  alert(
-                            "دستگاه شما از پخش صدا پشتیبانی نمی‌کند. لطفاً Google Text-to-Speech را نصب کنید."
-                          );
-            
-          }
-      
-          return;
-      
-    }
-  
-  
-  speechSynthesis.cancel();
-
-
-  const utterance =
-    new SpeechSynthesisUtterance(text);
-
-
-  /*
-    fa-IR برای فارسی است.
-    صدای دری بسته به موتور TTS
-    نصب‌شده روی دستگاه متفاوت است.
-  */
-
-  utterance.lang = "fa-IR";
-
-  utterance.rate = 0.75;
-
-  utterance.pitch = 1;
-
-
-  speechSynthesis.speak(
-    utterance
+  speak(
+    cat.name +
+    ". " +
+    (cat.hint ||
+      "برای " + cat.name + " یک بار دیگر فشار دهید")
   );
 
 }
 
 
-/* پخش جمله */
+/* ================= صفحهٔ بخش ================= */
 
-function speakSentence() {
+function openCategory(catId) {
 
-  if (sentence.length) {
+  const cat = findCategory(catId);
 
-    speak(
-      sentence.join(" ")
+  if (!cat) {
+
+    goHome();
+
+    return;
+
+  }
+
+
+  currentCategoryId = catId;
+
+  armedCategoryId = null;
+
+
+  $("categoryTitle").textContent =
+    (cat.icon || "📁") + " " + cat.name;
+
+  $("categoryHint").textContent =
+    cat.items.length + " کلمه — روی یک کلمه فشار دهید";
+
+
+  const grid = $("itemGrid");
+
+  grid.innerHTML = "";
+
+
+  if (!cat.items.length) {
+
+    grid.innerHTML =
+      '<div class="empty">در این بخش هنوز کلمه‌ای نیست.</div>';
+
+  }
+
+
+  cat.items.forEach(function (item) {
+
+    grid.appendChild(
+      buildItemTile(cat, item, null)
     );
+
+  });
+
+
+  showView("view-category");
+
+}
+
+
+/* ================= دکمهٔ آیتم (عکس / رنگ / عدد + حرف اول اگر عکس نبود) ================= */
+
+function mediaHTML(item, big) {
+
+  const first =
+    escapeHtml(
+      String(item.name || "?")
+        .trim()
+        .charAt(0)
+    );
+
+
+  if (item.color) {
+
+    return (
+      '<div class="' +
+      (big ? "media-color" : "tile-color") +
+      '" style="background:' +
+      escapeHtml(item.color) +
+      '"></div>'
+    );
+
+  }
+
+
+  if (item.numeral) {
+
+    return (
+      '<div class="' +
+      (big ? "media-numeral" : "tile-numeral") +
+      '">' +
+      escapeHtml(item.numeral) +
+      "</div>"
+    );
+
+  }
+
+
+  if (item.img) {
+
+    return (
+      '<span class="' +
+      (big ? "media-letter" : "tile-letter") +
+      '" aria-hidden="true">' +
+      first +
+      "</span>" +
+      '<img src="' +
+      escapeHtml(item.img) +
+      '" alt="' +
+      escapeHtml(item.name) +
+      '" onerror="this.remove()">'
+    );
+
+  }
+
+
+  return (
+    '<span class="' +
+    (big ? "media-letter" : "tile-letter") +
+    '" aria-hidden="true">' +
+    first +
+    "</span>"
+  );
+
+}
+
+
+function buildItemTile(cat, item, showCatName) {
+
+  const button =
+    document.createElement("button");
+
+  button.type = "button";
+
+  button.className = "item-tile";
+
+  button.setAttribute(
+    "aria-label",
+    item.name
+  );
+
+
+  button.innerHTML =
+    '<span class="tile-media">' +
+      mediaHTML(item, false) +
+    "</span>" +
+    '<span class="tile-name">' +
+      escapeHtml(item.name) +
+    "</span>" +
+    (showCatName
+      ? '<span class="tile-cat">' +
+        escapeHtml(cat.name) +
+        "</span>"
+      : "");
+
+
+  button.onclick = function () {
+
+    openItem(cat.id, item.id, showCatName ? "search" : "category");
+
+  };
+
+
+  return button;
+
+}
+
+
+/* ================= صفحهٔ آیتم + املا ================= */
+
+function openItem(catId, itemId, from) {
+
+  const cat = findCategory(catId);
+
+  const item = findItem(catId, itemId);
+
+
+  if (!cat || !item) {
+
+    goHome();
+
+    return;
+
+  }
+
+
+  currentCategoryId = catId;
+
+  currentItem = item;
+
+  returnTo = from || "category";
+
+
+  $("itemMedia").innerHTML =
+    mediaHTML(item, true);
+
+  $("itemName").textContent = item.name;
+
+  $("itemCategory").textContent =
+    "بخش: " + cat.name;
+
+
+  $("spellLetters").innerHTML = "";
+
+  $("spellLetters").classList.remove("joined");
+
+  $("spellWord").textContent = "";
+
+  $("spellWord").classList.remove("pop");
+
+
+  showView("view-item");
+
+
+  playItem();
+
+}
+
+
+function replayItem() {
+
+  if (currentItem) {
+
+    playItem();
 
   }
 
 }
 
 
-/* پاک کردن جمله */
+async function playItem() {
 
-function clearSentence() {
+  const item = currentItem;
 
-  sentence = [];
+  if (!item) {
 
-  updateSentence();
-
-}
-
-
-/* فیلتر دسته‌بندی */
-
-function filterCategory(category) {
-
-  currentCategory = category;
-
-  searchSymbols();
-
-}
-
-
-/* جستجو */
-
-function searchSymbols() {
-
-  const input =
-    document.getElementById(
-      "searchInput"
-    );
-
-
-  const query =
-    input.value
-      .trim()
-      .toLowerCase();
-
-
-  let list =
-    currentCategory === "همه"
-      ? symbols
-      : symbols.filter(
-          symbol =>
-            symbol.category ===
-            currentCategory
-        );
-
-
-  if (query) {
-
-    list =
-      list.filter(
-        symbol =>
-          symbol.title
-            .toLowerCase()
-            .includes(query)
-      );
+    return;
 
   }
 
 
-  renderSymbols(list);
+  const token = ++speechToken;
+
+
+  /* اول نام کامل را بگو */
+
+  await speakAsync(item.name, 5000);
+
+  if (token !== speechToken) {
+
+    return;
+
+  }
+
+
+  /* بعد حروف جداجدا، هر حرف با انیمیشن و تلفظ */
+
+  const letters =
+    spellingLetters(item.name);
+
+  const box = $("spellLetters");
+
+  box.innerHTML = "";
+
+  box.classList.remove("joined");
+
+  $("spellWord").textContent = "";
+
+
+  for (let i = 0; i < letters.length; i++) {
+
+    if (token !== speechToken) {
+
+      return;
+
+    }
+
+
+    const span =
+      document.createElement("span");
+
+    span.className = "spell-letter";
+
+    span.textContent = letters[i];
+
+    box.appendChild(span);
+
+
+    await speakAsync(letters[i], 2500);
+
+  }
+
+
+  if (token !== speechToken) {
+
+    return;
+
+  }
+
+
+  /* بعد حروف با انیمیشن یکجا می‌شوند */
+
+  box.classList.add("joined");
+
+
+  await new Promise(function (resolve) {
+
+    setTimeout(resolve, 700);
+
+  });
+
+
+  if (token !== speechToken) {
+
+    return;
+
+  }
+
+
+  /* و کلمهٔ کامل گفته می‌شود */
+
+  const wordEl = $("spellWord");
+
+  wordEl.textContent = item.name;
+
+  wordEl.classList.remove("pop");
+
+  void wordEl.offsetWidth;
+
+  wordEl.classList.add("pop");
+
+
+  await speakAsync(item.name, 5000);
 
 }
 
 
-/* علاقه‌مندی */
+/* ================= جستجو ================= */
 
-function toggleFavorite(symbol) {
+function onSearchInput() {
 
-  const exists =
-    favorites.some(
-      item =>
-        item.id === symbol.id
+  const input = $("searchInput");
+
+  const query = normText(input.value);
+
+
+  const resultsBox = $("searchResults");
+
+  const grid = $("categoryGrid");
+
+
+  if (!query) {
+
+    resultsBox.hidden = true;
+
+    resultsBox.innerHTML = "";
+
+    grid.hidden = false;
+
+    return;
+
+  }
+
+
+  const results = [];
+
+
+  store.categories.forEach(function (cat) {
+
+    cat.items.forEach(function (item) {
+
+      if (normText(item.name).includes(query)) {
+
+        results.push({
+          cat: cat,
+          item: item
+        });
+
+      }
+
+    });
+
+  });
+
+
+  grid.hidden = true;
+
+  resultsBox.hidden = false;
+
+  resultsBox.innerHTML = "";
+
+
+  if (!results.length) {
+
+    resultsBox.innerHTML =
+      '<div class="empty">چیزی پیدا نشد.</div>';
+
+    return;
+
+  }
+
+
+  results.forEach(function (hit) {
+
+    resultsBox.appendChild(
+      buildItemTile(hit.cat, hit.item, true)
     );
 
+  });
 
-  if (exists) {
+}
 
-    favorites =
-      favorites.filter(
-        item =>
-          item.id !== symbol.id
-      );
+
+/* ================= ورود با شماره تماس (OTP) ================= */
+
+function isVerified() {
+
+  return (
+    localStorage.getItem(LS_VERIFIED) === "1"
+  );
+
+}
+
+
+function isPinSetupDone() {
+
+  return (
+    localStorage.getItem(LS_PIN_SETUP) === "1"
+  );
+
+}
+
+
+function getAdminPin() {
+
+  return (
+    localStorage.getItem(LS_PIN) ||
+    DEFAULT_PIN
+  );
+
+}
+
+
+function isPinDefault() {
+
+  return (
+    localStorage.getItem(LS_PIN_DEFAULT) === "1" ||
+    !localStorage.getItem(LS_PIN)
+  );
+
+}
+
+
+function showOtpView() {
+
+  $("otpStepPhone").hidden = false;
+
+  $("otpStepCode").hidden = true;
+
+  $("otpAdminBox").hidden = true;
+
+  $("otpError").hidden = true;
+
+  showView("view-otp");
+
+}
+
+
+function cleanPhone(raw) {
+
+  return normalizeDigits(String(raw || ""))
+    .replace(/[^0-9+]/g, "")
+    .trim();
+
+}
+
+
+/* شماره برای واتساپ: قالب بین‌المللی بدون + (مثال: 0799… ← 93799…) */
+
+function waNumber(phone) {
+
+  let digits =
+    cleanPhone(phone).replace(/^\+/, "");
+
+
+  if (digits.startsWith("00")) {
+
+    digits = digits.slice(2);
+
+  }
+
+
+  if (digits.startsWith("0")) {
+
+    digits = "93" + digits.slice(1);
+
+  }
+
+
+  if (
+    digits.length === 9 &&
+    digits.startsWith("7")
+  ) {
+
+    digits = "93" + digits;
+
+  }
+
+
+  return digits;
+
+}
+
+
+function generateOtpCode() {
+
+  return String(
+    Math.floor(100000 + Math.random() * 900000)
+  );
+
+}
+
+
+function otpMessageText(code) {
+
+  return (
+    "کد ورود به اپلیکیشن نگین: " +
+    toDariDigits(code)
+  );
+
+}
+
+
+function buildOtpLinks(phone, code) {
+
+  const text = otpMessageText(code);
+
+
+  $("waLink").href =
+    "https://wa.me/" +
+    waNumber(phone) +
+    "?text=" +
+    encodeURIComponent(text);
+
+
+  $("smsLink").href =
+    "sms:" +
+    cleanPhone(phone) +
+    "?body=" +
+    encodeURIComponent(text);
+
+}
+
+
+function sendOtpCode() {
+
+  const phone = cleanPhone($("phoneInput").value);
+
+
+  if (phone.replace(/[^0-9]/g, "").length < 9) {
+
+    alert("لطفاً شمارهٔ تماس درست وارد کنید.");
+
+    return;
+
+  }
+
+
+  const code = generateOtpCode();
+
+
+  localStorage.setItem(LS_OTP, code);
+
+  localStorage.setItem(LS_OTP_PHONE, phone);
+
+
+  $("otpPhoneShown").textContent = phone;
+
+  $("otpInput").value = "";
+
+  $("otpError").hidden = true;
+
+  $("otpAdminBox").hidden = true;
+
+
+  buildOtpLinks(phone, code);
+
+
+  $("otpStepPhone").hidden = true;
+
+  $("otpStepCode").hidden = false;
+
+}
+
+
+function resendOtpCode() {
+
+  const phone =
+    localStorage.getItem(LS_OTP_PHONE) || "";
+
+  const code = generateOtpCode();
+
+
+  localStorage.setItem(LS_OTP, code);
+
+
+  $("otpInput").value = "";
+
+  $("otpError").hidden = true;
+
+
+  buildOtpLinks(phone, code);
+
+}
+
+
+function changeOtpPhone() {
+
+  $("otpStepCode").hidden = true;
+
+  $("otpStepPhone").hidden = false;
+
+  $("phoneInput").value =
+    localStorage.getItem(LS_OTP_PHONE) || "";
+
+}
+
+
+function verifyOtpCode() {
+
+  const entered =
+    normalizeDigits($("otpInput").value).trim();
+
+  const real =
+    localStorage.getItem(LS_OTP) || "";
+
+  const errorEl = $("otpError");
+
+
+  if (!entered || entered !== real) {
+
+    errorEl.textContent =
+      "کد درست نیست. لطفاً دوباره کوشش کنید یا «ارسال دوباره» را بزنید.";
+
+    errorEl.hidden = false;
+
+    return;
+
+  }
+
+
+  finishVerification(
+    localStorage.getItem(LS_OTP_PHONE) || ""
+  );
+
+}
+
+
+function openOtpAdminFallback() {
+
+  $("otpAdminBox").hidden = false;
+
+}
+
+
+function verifyOtpAdmin() {
+
+  const entered = $("otpAdminPin").value.trim();
+
+  const errorEl = $("otpError");
+
+
+  if (entered !== getAdminPin()) {
+
+    errorEl.textContent =
+      "رمز ادمین درست نیست.";
+
+    errorEl.hidden = false;
+
+    return;
+
+  }
+
+
+  finishVerification(
+    localStorage.getItem(LS_OTP_PHONE) ||
+    localStorage.getItem(LS_PHONE) ||
+    ""
+  );
+
+}
+
+
+function finishVerification(phone) {
+
+  localStorage.setItem(LS_VERIFIED, "1");
+
+
+  if (phone) {
+
+    localStorage.setItem(LS_PHONE, phone);
+
+  }
+
+
+  localStorage.removeItem(LS_OTP);
+
+  localStorage.removeItem(LS_OTP_PHONE);
+
+
+  if (isPinSetupDone()) {
+
+    goHome();
 
   } else {
 
-    favorites = [
-      ...favorites,
-      symbol
-    ];
+    showView("view-pinsetup");
 
   }
 
-
-  saveList(
-    "neginFavorites",
-    favorites
-  );
-
 }
 
 
-/* اخیر */
+/* ================= تعیین رمز ادمین (اولین اجرا) ================= */
 
-function addRecent(symbol) {
+function saveAdminPinSetup() {
 
-  recent =
-    recent.filter(
-      item =>
-        item.id !== symbol.id
-    );
+  const pin = $("pinNew").value.trim();
 
+  const confirm = $("pinConfirm").value.trim();
 
-  recent.unshift(symbol);
+  const errorEl = $("pinSetupError");
 
 
-  recent =
-    recent.slice(0, 10);
+  if (!/^[0-9]{4}$/.test(pin)) {
 
+    errorEl.textContent =
+      "رمز باید دقیقاً ۴ رقم باشد.";
 
-  saveList(
-    "neginRecent",
-    recent
-  );
-
-}
-
-
-/* نمایش علاقه‌مندی */
-
-function showFavorites() {
-
-  if (!favorites.length) {
-
-    alert(
-      "هنوز کلمه‌ای به علاقه‌مندی‌ها اضافه نشده است. برای افزودن، روی یک کلمه دوبار لمس کنید."
-    );
+    errorEl.hidden = false;
 
     return;
 
   }
 
 
-  currentCategory = "همه";
+  if (pin !== confirm) {
 
-  renderSymbols(favorites);
+    errorEl.textContent =
+      "دو رمز یکی نیستند. دوباره بنویسید.";
 
-}
-
-
-/* نمایش اخیر */
-
-function showRecent() {
-
-  if (!recent.length) {
-
-    alert(
-      "هنوز کلمه‌ای استفاده نشده است."
-    );
+    errorEl.hidden = false;
 
     return;
 
   }
 
 
-  currentCategory = "همه";
+  localStorage.setItem(LS_PIN, pin);
 
-  renderSymbols(recent);
+  localStorage.setItem(LS_PIN_SETUP, "1");
 
-}
-
-
-/* کمک فوری */
-
-function showEmergency() {
-
-  sentence = [
-    "کمک",
-    "لطفاً",
-    "من به کمک نیاز دارم"
-  ];
+  localStorage.setItem(LS_PIN_DEFAULT, "0");
 
 
-  updateSentence();
-
-
-  speak(
-    "کمک لطفاً من به کمک نیاز دارم"
-  );
+  goHome();
 
 }
 
 
-/* وضعیت اینترنت */
+function skipAdminPinSetup() {
+
+  localStorage.setItem(LS_PIN, DEFAULT_PIN);
+
+  localStorage.setItem(LS_PIN_SETUP, "1");
+
+  localStorage.setItem(LS_PIN_DEFAULT, "1");
+
+
+  goHome();
+
+}
+
+
+/* ================= ورود به مدیریت ================= */
+
+function openAdminPin() {
+
+  $("adminPinInput").value = "";
+
+  $("adminPinError").hidden = true;
+
+  showView("view-adminpin");
+
+}
+
+
+function checkAdminPin() {
+
+  const entered =
+    $("adminPinInput").value.trim();
+
+  const errorEl = $("adminPinError");
+
+
+  if (entered !== getAdminPin()) {
+
+    errorEl.textContent =
+      "رمز درست نیست. دوباره کوشش کنید.";
+
+    errorEl.hidden = false;
+
+    return;
+
+  }
+
+
+  renderAdmin();
+
+  showView("view-admin");
+
+}
+
+
+/* ================= صفحهٔ ادمین ================= */
+
+let adminCategoryId = null;
+
+let editingCategoryId = null;
+
+let editingItemId = null;
+
+let armedDeleteId = null;
+
+
+function bundledImageOptions() {
+
+  const seen = {};
+
+  const list = [];
+
+
+  NEGN_DEFAULTS.categories.forEach(function (cat) {
+
+    cat.items.forEach(function (item) {
+
+      if (item.img && !seen[item.img]) {
+
+        seen[item.img] = true;
+
+        list.push(item.img);
+
+      }
+
+    });
+
+  });
+
+
+  return list.sort();
+
+}
+
+
+function renderAdmin() {
+
+  $("adminPhoneShown").textContent =
+    localStorage.getItem(LS_PHONE) || "—";
+
+  $("adminPhoneInput").value =
+    localStorage.getItem(LS_PHONE) || "";
+
+
+  $("pinDefaultWarning").hidden =
+    !isPinDefault();
+
+
+  $("pinChangeMsg").hidden = true;
+
+  $("pinOld").value = "";
+
+  $("pinChangeNew").value = "";
+
+  $("pinChangeConfirm").value = "";
+
+
+  hideCategoryForm();
+
+  hideItemForm();
+
+  renderAdminCategories();
+
+  renderAdminItems();
+
+}
+
+
+function renderAdminCategories() {
+
+  const list = $("adminCategoryList");
+
+  list.innerHTML = "";
+
+
+  store.categories.forEach(function (cat) {
+
+    const row =
+      document.createElement("div");
+
+    row.className = "admin-row";
+
+
+    row.innerHTML =
+      '<span class="row-name">' +
+        escapeHtml(cat.icon || "📁") +
+        " " +
+        escapeHtml(cat.name) +
+      "</span>" +
+      '<span class="row-sub">' +
+        cat.items.length +
+        " آیتم</span>";
+
+
+    row.appendChild(
+      adminButton("آیتم‌ها", function () {
+
+        adminCategoryId = cat.id;
+
+        hideItemForm();
+
+        renderAdminItems();
+
+      })
+    );
+
+
+    row.appendChild(
+      adminButton("ویرایش", function () {
+
+        showCategoryForm(cat.id);
+
+      })
+    );
+
+
+    row.appendChild(
+      deleteButton("cat:" + cat.id, function () {
+
+        store.categories =
+          store.categories.filter(
+            c => c.id !== cat.id
+          );
+
+        if (adminCategoryId === cat.id) {
+
+          adminCategoryId = null;
+
+        }
+
+        saveData();
+
+        renderAdminCategories();
+
+        renderAdminItems();
+
+      })
+    );
+
+
+    list.appendChild(row);
+
+  });
+
+}
+
+
+function renderAdminItems() {
+
+  const card = $("adminItemsCard");
+
+  const list = $("adminItemList");
+
+  const cat = adminCategoryId
+    ? findCategory(adminCategoryId)
+    : null;
+
+
+  if (!cat) {
+
+    card.hidden = true;
+
+    list.innerHTML = "";
+
+    return;
+
+  }
+
+
+  card.hidden = false;
+
+  $("adminItemsTitle").textContent =
+    "آیتم‌های بخش «" + cat.name + "»";
+
+  list.innerHTML = "";
+
+
+  cat.items.forEach(function (item) {
+
+    const row =
+      document.createElement("div");
+
+    row.className = "admin-row";
+
+
+    let thumb = "";
+
+
+    if (item.color) {
+
+      thumb =
+        '<span class="row-thumb" style="background:' +
+        escapeHtml(item.color) +
+        '"></span>';
+
+    } else if (item.numeral) {
+
+      thumb =
+        '<span class="row-thumb-letter">' +
+        escapeHtml(item.numeral) +
+        "</span>";
+
+    } else {
+
+      thumb =
+        '<span class="row-thumb-letter">' +
+        escapeHtml(
+          String(item.name).trim().charAt(0)
+        ) +
+        "</span>";
+
+    }
+
+
+    row.innerHTML =
+      thumb +
+      '<span class="row-name">' +
+        escapeHtml(item.name) +
+      "</span>";
+
+
+    row.appendChild(
+      adminButton("ویرایش", function () {
+
+        showItemForm(item.id);
+
+      })
+    );
+
+
+    row.appendChild(
+      deleteButton("item:" + item.id, function () {
+
+        cat.items =
+          cat.items.filter(
+            it => it.id !== item.id
+          );
+
+        saveData();
+
+        renderAdminCategories();
+
+        renderAdminItems();
+
+      })
+    );
+
+
+    list.appendChild(row);
+
+  });
+
+}
+
+
+function adminButton(label, onClick) {
+
+  const button =
+    document.createElement("button");
+
+  button.type = "button";
+
+  button.className = "row-button";
+
+  button.textContent = label;
+
+  button.onclick = onClick;
+
+  return button;
+
+}
+
+
+/* دکمهٔ حذف دو مرحله‌ای: ضربهٔ اول آماده می‌کند، ضربهٔ دوم حذف می‌کند */
+
+function deleteButton(key, onDelete) {
+
+  const button =
+    document.createElement("button");
+
+  button.type = "button";
+
+  button.className = "row-button delete";
+
+  button.textContent = "حذف";
+
+
+  button.onclick = function () {
+
+    if (armedDeleteId !== key) {
+
+      armedDeleteId = key;
+
+      button.textContent = "حتماً حذف شود؟";
+
+      button.classList.add("armed-delete");
+
+      setTimeout(function () {
+
+        if (armedDeleteId === key) {
+
+          armedDeleteId = null;
+
+          button.textContent = "حذف";
+
+          button.classList.remove("armed-delete");
+
+        }
+
+      }, 4000);
+
+      return;
+
+    }
+
+
+    armedDeleteId = null;
+
+    onDelete();
+
+  };
+
+
+  return button;
+
+}
+
+
+/* ----- فرم بخش ----- */
+
+function showCategoryForm(catId) {
+
+  editingCategoryId = catId || null;
+
+  const cat = catId
+    ? findCategory(catId)
+    : null;
+
+
+  $("categoryFormTitle").textContent =
+    cat ? "ویرایش بخش" : "افزودن بخش";
+
+  $("catName").value = cat ? cat.name : "";
+
+  $("catIcon").value = cat ? (cat.icon || "") : "";
+
+  $("catColor").value = cat ? (cat.color || "#007f8b") : "#007f8b";
+
+  $("catHint").value = cat ? (cat.hint || "") : "";
+
+
+  $("adminCategoryForm").hidden = false;
+
+}
+
+
+function hideCategoryForm() {
+
+  $("adminCategoryForm").hidden = true;
+
+  editingCategoryId = null;
+
+}
+
+
+function saveCategoryForm() {
+
+  const name = $("catName").value.trim();
+
+  const icon = $("catIcon").value.trim();
+
+  const color = $("catColor").value;
+
+  const hint = $("catHint").value.trim();
+
+
+  if (!name) {
+
+    alert("نام بخش را بنویسید.");
+
+    return;
+
+  }
+
+
+  const finalHint =
+    hint ||
+    "برای " + name + " یک بار دیگر فشار دهید";
+
+
+  if (editingCategoryId) {
+
+    const cat = findCategory(editingCategoryId);
+
+    if (!cat) {
+
+      return;
+
+    }
+
+    cat.name = name;
+
+    cat.icon = icon || "📁";
+
+    cat.color = color;
+
+    cat.hint = finalHint;
+
+  } else {
+
+    store.categories.push({
+
+      id: newId("cat-"),
+
+      name: name,
+
+      icon: icon || "📁",
+
+      color: color,
+
+      hint: finalHint,
+
+      items: []
+
+    });
+
+  }
+
+
+  saveData();
+
+  hideCategoryForm();
+
+  renderAdminCategories();
+
+  renderAdminItems();
+
+  renderCategories();
+
+}
+
+
+/* ----- فرم آیتم ----- */
+
+function fillImageSelect(selectedValue) {
+
+  const select = $("itemImage");
+
+  select.innerHTML = "";
+
+
+  const noneOption =
+    document.createElement("option");
+
+  noneOption.value = "__none__";
+
+  noneOption.textContent = "بدون عکس (حرف اول نشان داده می‌شود)";
+
+  select.appendChild(noneOption);
+
+
+  bundledImageOptions().forEach(function (path) {
+
+    const option =
+      document.createElement("option");
+
+    option.value = path;
+
+    option.textContent = path.replace("img/", "");
+
+    select.appendChild(option);
+
+  });
+
+
+  const urlOption =
+    document.createElement("option");
+
+  urlOption.value = "__url__";
+
+  urlOption.textContent = "آدرس اینترنتی (در پایین بنویسید)";
+
+  select.appendChild(urlOption);
+
+
+  if (selectedValue) {
+
+    select.value = selectedValue;
+
+  }
+
+}
+
+
+function onItemTypeChange() {
+
+  const type = $("itemType").value;
+
+  $("itemPhotoFields").hidden = type !== "photo";
+
+  $("itemColorFields").hidden = type !== "color";
+
+  $("itemNumeralFields").hidden = type !== "numeral";
+
+}
+
+
+function showItemForm(itemId) {
+
+  if (!adminCategoryId) {
+
+    return;
+
+  }
+
+
+  editingItemId = itemId || null;
+
+  const item = itemId
+    ? findItem(adminCategoryId, itemId)
+    : null;
+
+
+  $("itemFormTitle").textContent =
+    item ? "ویرایش آیتم" : "افزودن آیتم";
+
+  $("itemName").value = item ? item.name : "";
+
+
+  let type = "photo";
+
+  if (item && item.color) {
+
+    type = "color";
+
+  } else if (item && item.numeral) {
+
+    type = "numeral";
+
+  }
+
+
+  $("itemType").value = type;
+
+
+  if (type === "photo") {
+
+    let selected = "__none__";
+
+    let url = "";
+
+
+    if (item && item.img) {
+
+      if (item.img.startsWith("http")) {
+
+        selected = "__url__";
+
+        url = item.img;
+
+      } else if (
+        bundledImageOptions().includes(item.img)
+      ) {
+
+        selected = item.img;
+
+      } else {
+
+        selected = "__url__";
+
+        url = item.img;
+
+      }
+
+    }
+
+
+    fillImageSelect(selected);
+
+    $("itemImageUrl").value = url;
+
+  } else {
+
+    fillImageSelect("__none__");
+
+    $("itemImageUrl").value = "";
+
+  }
+
+
+  $("itemColor").value =
+    item && item.color ? item.color : "#e53935";
+
+  $("itemNumeral").value =
+    item && item.numeral ? item.numeral : "";
+
+
+  onItemTypeChange();
+
+  $("adminItemForm").hidden = false;
+
+}
+
+
+function hideItemForm() {
+
+  $("adminItemForm").hidden = true;
+
+  editingItemId = null;
+
+}
+
+
+function saveItemForm() {
+
+  const cat = findCategory(adminCategoryId);
+
+  if (!cat) {
+
+    return;
+
+  }
+
+
+  const name = $("itemName").value.trim();
+
+  const type = $("itemType").value;
+
+
+  if (!name) {
+
+    alert("نام آیتم را بنویسید.");
+
+    return;
+
+  }
+
+
+  const item = {
+
+    id: editingItemId || newId("item-"),
+
+    name: name
+
+  };
+
+
+  if (type === "color") {
+
+    item.color = $("itemColor").value;
+
+  } else if (type === "numeral") {
+
+    const numeral = $("itemNumeral").value.trim();
+
+    if (!numeral) {
+
+      alert("عدد را بنویسید.");
+
+      return;
+
+    }
+
+    item.numeral = numeral;
+
+  } else {
+
+    const selected = $("itemImage").value;
+
+    const url = $("itemImageUrl").value.trim();
+
+
+    if (selected === "__url__") {
+
+      if (!url) {
+
+        alert("آدرس اینترنتی عکس را بنویسید یا یک عکس انتخاب کنید.");
+
+        return;
+
+      }
+
+      item.img = url;
+
+    } else if (selected === "__none__") {
+
+      /* بدون عکس — حرف اول نشان داده می‌شود */
+
+    } else {
+
+      item.img = selected;
+
+    }
+
+  }
+
+
+  if (editingItemId) {
+
+    const index = cat.items.findIndex(
+      it => it.id === editingItemId
+    );
+
+    if (index >= 0) {
+
+      cat.items[index] = item;
+
+    }
+
+  } else {
+
+    cat.items.push(item);
+
+  }
+
+
+  saveData();
+
+  hideItemForm();
+
+  renderAdminCategories();
+
+  renderAdminItems();
+
+}
+
+
+/* ----- تغییر رمز ادمین ----- */
+
+function changeAdminPin() {
+
+  const oldPin = $("pinOld").value.trim();
+
+  const newPin = $("pinChangeNew").value.trim();
+
+  const confirm = $("pinChangeConfirm").value.trim();
+
+  const msgEl = $("pinChangeMsg");
+
+
+  if (oldPin !== getAdminPin()) {
+
+    msgEl.textContent = "رمز فعلی درست نیست.";
+
+    msgEl.className = "error-text";
+
+    msgEl.hidden = false;
+
+    return;
+
+  }
+
+
+  if (!/^[0-9]{4}$/.test(newPin)) {
+
+    msgEl.textContent = "رمز تازه باید دقیقاً ۴ رقم باشد.";
+
+    msgEl.className = "error-text";
+
+    msgEl.hidden = false;
+
+    return;
+
+  }
+
+
+  if (newPin !== confirm) {
+
+    msgEl.textContent = "دو رمز تازه یکی نیستند.";
+
+    msgEl.className = "error-text";
+
+    msgEl.hidden = false;
+
+    return;
+
+  }
+
+
+  localStorage.setItem(LS_PIN, newPin);
+
+  localStorage.setItem(LS_PIN_DEFAULT, "0");
+
+
+  $("pinOld").value = "";
+
+  $("pinChangeNew").value = "";
+
+  $("pinChangeConfirm").value = "";
+
+
+  msgEl.textContent = "✅ رمز ادمین تغییر کرد.";
+
+  msgEl.className = "ok-text";
+
+  msgEl.hidden = false;
+
+
+  $("pinDefaultWarning").hidden = true;
+
+}
+
+
+/* ----- تغییر شمارهٔ ثبت‌شده ----- */
+
+function saveAdminPhone() {
+
+  const phone =
+    cleanPhone($("adminPhoneInput").value);
+
+
+  if (phone.replace(/[^0-9]/g, "").length < 9) {
+
+    alert("لطفاً شمارهٔ تماس درست وارد کنید.");
+
+    return;
+
+  }
+
+
+  localStorage.setItem(LS_PHONE, phone);
+
+  $("adminPhoneShown").textContent = phone;
+
+  alert("شمارهٔ تماس ذخیره شد.");
+
+}
+
+
+/* ----- برگرداندن به پیش‌فرض‌ها ----- */
+
+function resetToDefaults() {
+
+  const button = $("resetDefaultsButton");
+
+
+  if (button.dataset.armed !== "1") {
+
+    button.dataset.armed = "1";
+
+    button.textContent = "حتماً همه پاک شود؟ دوباره فشار دهید";
+
+    setTimeout(function () {
+
+      button.dataset.armed = "";
+
+      button.textContent = "برگرداندن به پیش‌فرض‌ها";
+
+    }, 4000);
+
+    return;
+
+  }
+
+
+  button.dataset.armed = "";
+
+  button.textContent = "برگرداندن به پیش‌فرض‌ها";
+
+
+  localStorage.removeItem(LS_DATA);
+
+  store.categories = cloneDefaults();
+
+  adminCategoryId = null;
+
+  armedCategoryId = null;
+
+
+  renderAdmin();
+
+  renderCategories();
+
+  alert("فهرست اصلی برگردانده شد: ۲۲ بخش و ۱۳۲ آیتم.");
+
+}
+
+
+/* ================= درباره ================= */
+
+function openAbout() {
+
+  $("aboutOverlay").hidden = false;
+
+}
+
+
+function closeAbout() {
+
+  $("aboutOverlay").hidden = true;
+
+}
+
+
+/* ================= وضعیت اینترنت ================= */
 
 function updateConnection() {
 
-  const element =
-    document.getElementById(
-      "connectionStatus"
-    );
+  const element = $("connectionStatus");
+
+  if (!element) {
+
+    return;
+
+  }
 
 
   element.textContent =
@@ -655,7 +2381,7 @@ window.addEventListener(
 );
 
 
-/* Service Worker */
+/* ================= Service Worker ================= */
 
 if ("serviceWorker" in navigator) {
 
@@ -679,8 +2405,33 @@ if ("serviceWorker" in navigator) {
 }
 
 
-/* شروع برنامه */
+/* ================= شروع برنامه ================= */
 
-renderSymbols();
+(function boot() {
 
-updateConnection();
+  updateConnection();
+
+
+  if (!isVerified()) {
+
+    showOtpView();
+
+    return;
+
+  }
+
+
+  if (!isPinSetupDone()) {
+
+    showView("view-pinsetup");
+
+    return;
+
+  }
+
+
+  renderCategories();
+
+  showView("view-home");
+
+})();

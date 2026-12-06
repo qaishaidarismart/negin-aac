@@ -1,5 +1,5 @@
 const CACHE_NAME =
-  "negin-aac-v1";
+  "negin-aac-v2";
 
 
 const FILES = [
@@ -9,6 +9,8 @@ const FILES = [
   "style.css",
 
   "app.js",
+
+  "items.js",
 
   "manifest.json"
 

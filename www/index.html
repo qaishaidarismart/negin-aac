@@ -13,7 +13,7 @@
 
   <meta
     name="description"
-    content="نگین AAC؛ سامانه ارتباط جایگزین و افزوده برای کودکان"
+    content="نگین AAC؛ سامانه ارتباط جایگزین و افزوده برای اطفال معلول افغانستان"
   >
 
   <title>نگین AAC</title>
@@ -30,7 +30,7 @@
   <div class="brand">
 
     <div class="logo">
-      💎
+      <img src="logo.jpg" alt="لوگوی نگین">
     </div>
 
     <div>
@@ -41,6 +41,30 @@
       </p>
     </div>
 
+    <div class="header-actions">
+
+      <button
+        id="aboutButton"
+        type="button"
+        class="icon-button"
+        onclick="openAbout()"
+        aria-label="دربارهٔ اپلیکیشن"
+      >
+        ℹ️
+      </button>
+
+      <button
+        id="adminButton"
+        type="button"
+        class="icon-button"
+        onclick="openAdminPin()"
+        aria-label="مدیریت (ادمین)"
+      >
+        ⚙️
+      </button>
+
+    </div>
+
   </div>
 
 </header>
@@ -48,47 +72,89 @@
 
 <main class="container">
 
-  <!-- وضعیت برنامه -->
-  <section class="status-card">
+  <!-- ============ صفحهٔ اصلی ============ -->
+  <section id="view-home" class="view">
 
-    <span id="connectionStatus">
-      🟢 آماده
-    </span>
+    <div class="status-card">
 
-    <span>
-      نسخه 1.0.1
-    </span>
+      <span id="connectionStatus">
+        🟢 آماده
+      </span>
+
+      <span>
+        نسخه 2.0.0
+      </span>
+
+    </div>
+
+
+    <!-- جستجو -->
+    <div class="search-box">
+
+      <input
+        id="searchInput"
+        type="search"
+        placeholder="🔎 جستجو… نام چیزی را بنویسید"
+        oninput="onSearchInput()"
+        aria-label="جستجو"
+        autocomplete="off"
+      >
+
+    </div>
+
+
+    <!-- نتیجه‌های جستجو -->
+    <div
+      id="searchResults"
+      class="search-results"
+      hidden
+    ></div>
+
+
+    <!-- بخش‌ها -->
+    <div
+      id="categoryGrid"
+      class="cat-grid"
+      aria-label="بخش‌ها"
+    ></div>
+
+
+    <footer class="credit">
+
+      <p>
+        💎 اپلیکیشن توسط قیس حیدری طراحی و ساخته شده برای اطفال معلول افغانستان — حق کپی محفوظ است
+      </p>
+
+    </footer>
 
   </section>
 
 
-  <!-- جمله -->
-  <section class="sentence-box">
+  <!-- ============ صفحهٔ بخش ============ -->
+  <section id="view-category" class="view" hidden>
+
+    <div class="page-head">
+
+      <h2 id="categoryTitle"></h2>
+
+      <p id="categoryHint" class="page-hint"></p>
+
+    </div>
 
     <div
-      id="sentence"
-      class="sentence"
-      aria-live="polite"
-    >
-      جمله خود را بسازید
-    </div>
+      id="itemGrid"
+      class="item-grid"
+      aria-label="آیتم‌ها"
+    ></div>
 
-
-    <div class="sentence-actions">
+    <div class="nav-row">
 
       <button
-        onclick="speakSentence()"
-        class="speak-button"
+        type="button"
+        class="nav-button home-button"
+        onclick="goHome()"
       >
-        🔊 پخش
-      </button>
-
-
-      <button
-        onclick="clearSentence()"
-        class="clear-button"
-      >
-        🗑️ پاک
+        🏠 صفحهٔ اصلی
       </button>
 
     </div>
@@ -96,102 +162,710 @@
   </section>
 
 
-  <!-- جستجو -->
-  <section class="search-box">
+  <!-- ============ صفحهٔ آیتم ============ -->
+  <section id="view-item" class="view" hidden>
 
-    <input
-      id="searchInput"
-      type="search"
-      placeholder="🔎 جستجوی کلمه..."
-      oninput="searchSymbols()"
-      aria-label="جستجوی کلمه"
-    >
+    <div
+      id="itemMedia"
+      class="item-media"
+    ></div>
+
+    <h2 id="itemName" class="item-name"></h2>
+
+    <p id="itemCategory" class="item-category"></p>
+
+    <div class="spell-box">
+
+      <div
+        id="spellLetters"
+        class="spell-letters"
+        aria-label="حروف"
+      ></div>
+
+      <div
+        id="spellWord"
+        class="spell-word"
+        aria-live="polite"
+      ></div>
+
+    </div>
+
+    <div class="nav-row">
+
+      <button
+        type="button"
+        class="nav-button replay-button"
+        onclick="replayItem()"
+      >
+        🔊 دوباره بشنو
+      </button>
+
+    </div>
+
+    <div class="nav-row">
+
+      <button
+        type="button"
+        class="nav-button"
+        onclick="goBackFromItem()"
+      >
+        ⬅ برگشت
+      </button>
+
+      <button
+        type="button"
+        class="nav-button home-button"
+        onclick="goHome()"
+      >
+        🏠 صفحهٔ اصلی
+      </button>
+
+    </div>
 
   </section>
 
 
-  <!-- دسته‌بندی -->
-  <section
-    class="categories"
-    aria-label="دسته‌بندی‌ها"
-  >
+  <!-- ============ ورود با شماره تماس ============ -->
+  <section id="view-otp" class="view" hidden>
 
-    <button onclick="filterCategory('همه')">
-      🏠 همه
-    </button>
+    <div class="gate-card">
 
-    <button onclick="filterCategory('نوشیدنی')">
-      💧 نوشیدنی
-    </button>
+      <div class="gate-logo"><img src="logo.jpg" alt="لوگوی نگین"></div>
 
-    <button onclick="filterCategory('غذا')">
-      🍎 غذا
-    </button>
+      <h2>خوش آمدید به نگین</h2>
 
-    <button onclick="filterCategory('افراد')">
-      👨‍👩‍👧 افراد
-    </button>
+      <p class="gate-text">
+        برای باز شدن اپلیکیشن، شمارهٔ تماس خود را وارد کنید.
+      </p>
 
-    <button onclick="filterCategory('نیازها')">
-      🚻 نیازها
-    </button>
 
-    <button onclick="filterCategory('احساسات')">
-      😊 احساسات
-    </button>
+      <!-- قدم ۱: شماره تماس -->
+      <div id="otpStepPhone">
 
-    <button onclick="filterCategory('سلامت')">
-      🩺 سلامت
-    </button>
+        <label class="field-label" for="phoneInput">
+          شمارهٔ تماس
+        </label>
 
-    <button onclick="filterCategory('مکان‌ها')">
-      📍 مکان‌ها
-    </button>
+        <input
+          id="phoneInput"
+          type="tel"
+          inputmode="tel"
+          dir="ltr"
+          placeholder="0799123456"
+          autocomplete="tel"
+        >
+
+        <button
+          type="button"
+          class="primary-button"
+          onclick="sendOtpCode()"
+        >
+          📩 ارسال کد
+        </button>
+
+        <p class="gate-note">
+          کد ۶ رقمی ساخته می‌شود؛ با دکمهٔ «ارسال با واتساپ» آن را رایگان به واتساپ شمارهٔ خودتان بفرستید و بعد کد رسیده را اینجا وارد کنید. واتساپ رایگان است و فقط انترنت/وای‌فای لازم دارد؛ پیامک هزینهٔ یک پیامک مخابرات را دارد.
+        </p>
+
+      </div>
+
+
+      <!-- قدم ۲: وارد کردن کد -->
+      <div id="otpStepCode" hidden>
+
+        <p class="gate-text">
+          کد ۶ رقمی برای شمارهٔ
+          <b id="otpPhoneShown" dir="ltr"></b>
+          ساخته شد.
+        </p>
+
+        <a
+          id="waLink"
+          class="wa-button"
+          href="#"
+          target="_blank"
+        >
+          💬 ارسال با واتساپ — رایگان
+        </a>
+
+        <a
+          id="smsLink"
+          class="sms-button"
+          href="#"
+        >
+          📩 ارسال با پیامک (هزینهٔ یک پیامک دارد)
+        </a>
+
+        <label class="field-label" for="otpInput">
+          کد رسیده را اینجا وارد کنید
+        </label>
+
+        <input
+          id="otpInput"
+          type="text"
+          inputmode="numeric"
+          dir="ltr"
+          placeholder="۱۲۳۴۵۶"
+          maxlength="6"
+          autocomplete="one-time-code"
+        >
+
+        <button
+          type="button"
+          class="primary-button"
+          onclick="verifyOtpCode()"
+        >
+          ✅ تایید کد
+        </button>
+
+        <div class="link-row">
+
+          <button
+            type="button"
+            class="link-button"
+            onclick="resendOtpCode()"
+          >
+            🔁 ارسال دوباره
+          </button>
+
+          <button
+            type="button"
+            class="link-button"
+            onclick="changeOtpPhone()"
+          >
+            ✏️ تغییر شماره
+          </button>
+
+        </div>
+
+        <button
+          type="button"
+          class="link-button admin-fallback"
+          onclick="openOtpAdminFallback()"
+        >
+          🔑 ورود با رمز ادمین
+        </button>
+
+        <div id="otpAdminBox" hidden>
+
+          <label class="field-label" for="otpAdminPin">
+            رمز ادمین (پیش‌فرض 1234)
+          </label>
+
+          <input
+            id="otpAdminPin"
+            type="password"
+            inputmode="numeric"
+            dir="ltr"
+            placeholder="••••"
+            maxlength="4"
+          >
+
+          <button
+            type="button"
+            class="primary-button"
+            onclick="verifyOtpAdmin()"
+          >
+            ورود با رمز ادمین
+          </button>
+
+        </div>
+
+        <p id="otpError" class="error-text" hidden></p>
+
+      </div>
+
+    </div>
 
   </section>
 
 
-  <!-- AAC Board -->
-  <section
-    id="aacGrid"
-    class="aac-grid"
-    aria-label="واژه‌های ارتباطی"
-  ></section>
+  <!-- ============ تعیین رمز ادمین (اولین اجرا) ============ -->
+  <section id="view-pinsetup" class="view" hidden>
+
+    <div class="gate-card">
+
+      <div class="gate-logo">🔑</div>
+
+      <h2>رمز ادمین را تعیین کنید</h2>
+
+      <p class="gate-text">
+        این رمز ۴ رقمی برای باز کردن صفحهٔ مدیریت اپلیکیشن است. آن را به خاطر بسپارید و به اطفال ندهید.
+      </p>
+
+      <label class="field-label" for="pinNew">
+        رمز تازه (۴ رقم)
+      </label>
+
+      <input
+        id="pinNew"
+        type="password"
+        inputmode="numeric"
+        dir="ltr"
+        placeholder="••••"
+        maxlength="4"
+      >
+
+      <label class="field-label" for="pinConfirm">
+        دوباره رمز را بنویسید
+      </label>
+
+      <input
+        id="pinConfirm"
+        type="password"
+        inputmode="numeric"
+        dir="ltr"
+        placeholder="••••"
+        maxlength="4"
+      >
+
+      <button
+        type="button"
+        class="primary-button"
+        onclick="saveAdminPinSetup()"
+      >
+        ✅ ذخیرهٔ رمز
+      </button>
+
+      <button
+        type="button"
+        class="link-button"
+        onclick="skipAdminPinSetup()"
+      >
+        بعداً — رمز پیش‌فرض 1234 باشد
+      </button>
+
+      <p id="pinSetupError" class="error-text" hidden></p>
+
+    </div>
+
+  </section>
 
 
-  <!-- امکانات سریع -->
-  <section class="quick-actions">
+  <!-- ============ ورود رمز ادمین ============ -->
+  <section id="view-adminpin" class="view" hidden>
 
-    <button onclick="showEmergency()">
-      🚨 کمک فوری
-    </button>
+    <div class="gate-card">
 
-    <button onclick="showFavorites()">
-      ⭐ علاقه‌مندی‌ها
-    </button>
+      <div class="gate-logo">⚙️</div>
 
-    <button onclick="showRecent()">
-      🕘 اخیر
-    </button>
+      <h2>ورود به مدیریت</h2>
+
+      <p class="gate-text">
+        رمز ۴ رقمی ادمین را وارد کنید.
+      </p>
+
+      <input
+        id="adminPinInput"
+        type="password"
+        inputmode="numeric"
+        dir="ltr"
+        placeholder="••••"
+        maxlength="4"
+      >
+
+      <button
+        type="button"
+        class="primary-button"
+        onclick="checkAdminPin()"
+      >
+        🔓 باز کردن مدیریت
+      </button>
+
+      <button
+        type="button"
+        class="link-button"
+        onclick="goHome()"
+      >
+        ⬅ برگشت به صفحهٔ اصلی
+      </button>
+
+      <p id="adminPinError" class="error-text" hidden></p>
+
+    </div>
+
+  </section>
+
+
+  <!-- ============ صفحهٔ ادمین ============ -->
+  <section id="view-admin" class="view" hidden>
+
+    <div class="page-head">
+
+      <h2>⚙️ مدیریت اپلیکیشن</h2>
+
+      <p class="page-hint">
+        اینجا می‌توانید بخش‌ها و آیتم‌ها را اضافه، ویرایش و حذف کنید.
+      </p>
+
+    </div>
+
+
+    <div id="pinDefaultWarning" class="warn-box" hidden>
+
+      ⚠️ رمز ادمین هنوز پیش‌فرض (1234) است. لطفاً همین حالا رمز تازه تعیین کنید.
+
+    </div>
+
+
+    <!-- شمارهٔ ثبت‌شده -->
+    <div class="admin-card">
+
+      <h3>📱 شمارهٔ تماس ثبت‌شده</h3>
+
+      <p>
+        شمارهٔ فعلی:
+        <b id="adminPhoneShown" dir="ltr">—</b>
+      </p>
+
+      <label class="field-label" for="adminPhoneInput">
+        تغییر شماره
+      </label>
+
+      <input
+        id="adminPhoneInput"
+        type="tel"
+        inputmode="tel"
+        dir="ltr"
+        placeholder="0799123456"
+      >
+
+      <button
+        type="button"
+        class="small-button"
+        onclick="saveAdminPhone()"
+      >
+        ذخیرهٔ شماره
+      </button>
+
+    </div>
+
+
+    <!-- تغییر رمز ادمین -->
+    <div class="admin-card">
+
+      <h3>🔑 تغییر رمز ادمین</h3>
+
+      <label class="field-label" for="pinOld">
+        رمز فعلی
+      </label>
+
+      <input
+        id="pinOld"
+        type="password"
+        inputmode="numeric"
+        dir="ltr"
+        placeholder="••••"
+        maxlength="4"
+      >
+
+      <label class="field-label" for="pinChangeNew">
+        رمز تازه (۴ رقم)
+      </label>
+
+      <input
+        id="pinChangeNew"
+        type="password"
+        inputmode="numeric"
+        dir="ltr"
+        placeholder="••••"
+        maxlength="4"
+      >
+
+      <label class="field-label" for="pinChangeConfirm">
+        دوباره رمز تازه
+      </label>
+
+      <input
+        id="pinChangeConfirm"
+        type="password"
+        inputmode="numeric"
+        dir="ltr"
+        placeholder="••••"
+        maxlength="4"
+      >
+
+      <button
+        type="button"
+        class="small-button"
+        onclick="changeAdminPin()"
+      >
+        تغییر رمز
+      </button>
+
+      <p id="pinChangeMsg" class="ok-text" hidden></p>
+
+    </div>
+
+
+    <!-- بخش‌ها -->
+    <div class="admin-card">
+
+      <h3>📂 بخش‌ها</h3>
+
+      <div id="adminCategoryList"></div>
+
+      <button
+        type="button"
+        class="small-button"
+        onclick="showCategoryForm(null)"
+      >
+        ➕ افزودن بخش تازه
+      </button>
+
+    </div>
+
+
+    <!-- فرم بخش -->
+    <div id="adminCategoryForm" class="admin-card" hidden>
+
+      <h3 id="categoryFormTitle">افزودن بخش</h3>
+
+      <label class="field-label" for="catName">
+        نام بخش
+      </label>
+
+      <input id="catName" type="text" placeholder="مثال: غذا">
+
+      <label class="field-label" for="catIcon">
+        آیکن (ایموجی)
+      </label>
+
+      <input id="catIcon" type="text" placeholder="🍲" maxlength="4">
+
+      <label class="field-label" for="catColor">
+        رنگ بخش
+      </label>
+
+      <input id="catColor" type="color" value="#007f8b">
+
+      <label class="field-label" for="catHint">
+        جملهٔ راهنما (اگر خالی باشد، خودکار ساخته می‌شود)
+      </label>
+
+      <input
+        id="catHint"
+        type="text"
+        placeholder="برای غذاها یک بار دیگر فشار دهید"
+      >
+
+      <div class="form-row">
+
+        <button
+          type="button"
+          class="small-button"
+          onclick="saveCategoryForm()"
+        >
+          💾 ذخیره
+        </button>
+
+        <button
+          type="button"
+          class="small-button secondary"
+          onclick="hideCategoryForm()"
+        >
+          انصراف
+        </button>
+
+      </div>
+
+    </div>
+
+
+    <!-- آیتم‌های بخش انتخاب‌شده -->
+    <div id="adminItemsCard" class="admin-card" hidden>
+
+      <h3 id="adminItemsTitle">آیتم‌ها</h3>
+
+      <div id="adminItemList"></div>
+
+      <button
+        type="button"
+        class="small-button"
+        onclick="showItemForm(null)"
+      >
+        ➕ افزودن آیتم تازه
+      </button>
+
+    </div>
+
+
+    <!-- فرم آیتم -->
+    <div id="adminItemForm" class="admin-card" hidden>
+
+      <h3 id="itemFormTitle">افزودن آیتم</h3>
+
+      <label class="field-label" for="itemName">
+        نام آیتم
+      </label>
+
+      <input id="itemName" type="text" placeholder="مثال: برنج">
+
+      <p class="field-note">
+        املا (حروف) به‌صورت خودکار از نام ساخته می‌شود.
+      </p>
+
+      <label class="field-label" for="itemType">
+        نوع نمایش
+      </label>
+
+      <select id="itemType" onchange="onItemTypeChange()">
+        <option value="photo">عکس</option>
+        <option value="color">بلوک رنگی</option>
+        <option value="numeral">عدد بزرگ</option>
+      </select>
+
+      <div id="itemPhotoFields">
+
+        <label class="field-label" for="itemImage">
+          عکس (از فایل‌های اپلیکیشن)
+        </label>
+
+        <select id="itemImage"></select>
+
+        <label class="field-label" for="itemImageUrl">
+          یا آدرس اینترنتی عکس
+        </label>
+
+        <input
+          id="itemImageUrl"
+          type="text"
+          dir="ltr"
+          placeholder="https://…/photo.jpg"
+        >
+
+      </div>
+
+      <div id="itemColorFields" hidden>
+
+        <label class="field-label" for="itemColor">
+          رنگ
+        </label>
+
+        <input id="itemColor" type="color" value="#e53935">
+
+      </div>
+
+      <div id="itemNumeralFields" hidden>
+
+        <label class="field-label" for="itemNumeral">
+          عدد (به عددنویسی دری)
+        </label>
+
+        <input id="itemNumeral" type="text" placeholder="۱" maxlength="4">
+
+      </div>
+
+      <div class="form-row">
+
+        <button
+          type="button"
+          class="small-button"
+          onclick="saveItemForm()"
+        >
+          💾 ذخیره
+        </button>
+
+        <button
+          type="button"
+          class="small-button secondary"
+          onclick="hideItemForm()"
+        >
+          انصراف
+        </button>
+
+      </div>
+
+    </div>
+
+
+    <!-- برگرداندن به پیش‌فرض -->
+    <div class="admin-card danger-zone">
+
+      <h3>↩️ برگرداندن به پیش‌فرض‌ها</h3>
+
+      <p>
+        همهٔ تغییرهای شما (بخش‌ها و آیتم‌ها) پاک می‌شود و فهرست اصلی ۲۲ بخش و ۱۳۲ آیتم برمی‌گردد.
+      </p>
+
+      <button
+        type="button"
+        id="resetDefaultsButton"
+        class="small-button danger"
+        onclick="resetToDefaults()"
+      >
+        برگرداندن به پیش‌فرض‌ها
+      </button>
+
+    </div>
+
+
+    <footer class="credit">
+
+      <p>
+        💎 اپلیکیشن توسط قیس حیدری طراحی و ساخته شده برای اطفال معلول افغانستان — حق کپی محفوظ است
+      </p>
+
+      <p>نگین AAC — نسخه 2.0.0</p>
+
+    </footer>
+
+    <div class="nav-row">
+
+      <button
+        type="button"
+        class="nav-button home-button"
+        onclick="goHome()"
+      >
+        🏠 صفحهٔ اصلی
+      </button>
+
+    </div>
 
   </section>
 
 </main>
 
 
-<footer>
+<!-- درباره -->
+<div id="aboutOverlay" class="overlay" hidden>
 
-  <p>
-    💎 مرکز آموزشی نگین
-  </p>
+  <div class="overlay-card">
 
-  <small>
-    Negin AAC
-  </small>
+    <div class="gate-logo"><img src="logo-full.jpg" alt="لوگوی نگین — مرکز آموزشی و توانبخشی"></div>
 
-</footer>
+    <h2>نگین AAC — نسخه 2.0.0</h2>
+
+    <p class="motto">
+      هر کودک، یک صدا؛ هر صدا، یک نگین
+    </p>
+
+    <p>
+      سامانهٔ ارتباط جایگزین و افزوده برای اطفال معلول افغانستان؛ با دکمه‌های بزرگ، عکس‌های واقعی، صدای دری و آموزش املا.
+    </p>
+
+    <p class="free-note">
+      ✅ این اپلیکیشن کاملاً رایگان است — بدون اشتراک، بدون خرید درون‌برنامه‌ای و بدون تبلیغات.
+    </p>
+
+    <p class="credit">
+      💎 اپلیکیشن توسط قیس حیدری طراحی و ساخته شده برای اطفال معلول افغانستان — حق کپی محفوظ است
+    </p>
+
+    <button
+      type="button"
+      class="primary-button"
+      onclick="closeAbout()"
+    >
+      بستن
+    </button>
+
+  </div>
+
+</div>
 
 
+<script src="items.js"></script>
 <script src="app.js"></script>
 
 </body>
