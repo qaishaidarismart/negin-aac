@@ -1,5 +1,5 @@
 const CACHE_NAME =
-  "negin-aac-v2.0.1";
+  "negin-aac-v2.1.0";
 
 
 const FILES = [

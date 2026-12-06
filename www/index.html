@@ -108,7 +108,7 @@
       </span>
 
       <span>
-        نسخه 2.0.1
+        نسخه 2.1.0
       </span>
 
     </div>
@@ -566,7 +566,7 @@
       <h2>⚙️ مدیریت اپلیکیشن</h2>
 
       <p class="page-hint">
-        اینجا می‌توانید بخش‌ها و آیتم‌ها را اضافه، ویرایش و حذف کنید.
+        اینجا می‌توانید بخش‌ها و آیتم‌ها را اضافه، ویرایش و حذف کنید. تغییرها پس از ذخیره، با انترنت به‌صورت خودکار به همهٔ موبایل‌ها می‌رسد.
       </p>
 
     </div>
@@ -877,7 +877,7 @@
         💎 طراحی و ساخته شده توسط قیس حیدری برای اطفال معلول افغانستان<br>© ۲۰۲۶ قیس حیدری — تمامی حقوق محفوظ است
       </p>
 
-      <p>نگین AAC — نسخه 2.0.1</p>
+      <p>نگین AAC — نسخه 2.1.0</p>
 
     </footer>
 
@@ -898,6 +898,44 @@
 </main>
 
 
+<!-- پیام به‌روزرسانی محتوا از ابر -->
+<div id="updateOverlay" class="overlay" hidden>
+
+  <div class="overlay-card">
+
+    <div class="gate-logo">🔄</div>
+
+    <h2>محتوای تازه آماده است</h2>
+
+    <p class="gate-text">
+      ادمین نگین بخش‌ها یا کلمه‌های تازه اضافه کرده است. می‌خواهید همین حالا به‌روزرسانی شود؟
+    </p>
+
+    <button
+      type="button"
+      class="primary-button"
+      onclick="applyCloudUpdate()"
+    >
+      ✅ به‌روزرسانی
+    </button>
+
+    <button
+      type="button"
+      class="link-button"
+      onclick="dismissUpdatePrompt()"
+    >
+      بعداً
+    </button>
+
+    <p class="field-note">
+      بدون به‌روزرسانی هم می‌توانید با فهرست فعلی ادامه دهید.
+    </p>
+
+  </div>
+
+</div>
+
+
 <!-- درباره -->
 <div id="aboutOverlay" class="overlay" hidden>
 
@@ -905,7 +943,7 @@
 
     <div class="gate-logo"><img src="logo-full.jpg" alt="لوگوی نگین — مرکز آموزشی و توانبخشی"></div>
 
-    <h2>نگین AAC — نسخه 2.0.1</h2>
+    <h2>نگین AAC — نسخه 2.1.0</h2>
 
     <p class="motto">
       هر کودک، یک صدا؛ هر صدا، یک نگین
@@ -958,6 +996,10 @@
 </div>
 
 
+<!-- Firebase (طرح رایگان) — همگام‌سازی محتوای ادمین با همهٔ موبایل‌ها -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="items.js"></script>
 <script src="app.js"></script>
 

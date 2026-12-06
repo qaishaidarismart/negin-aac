@@ -1,8 +1,11 @@
-/* نگین AAC v2.0.1
+/* نگین AAC v2.1.0
    ۲۲ بخش، ۱۳۲ آیتم — دکمه‌های بزرگ شیشه‌ای، جریان دوضربه‌ای،
    آموزش املا با انیمیشن، جستجو، ورود با شماره تماس (واتساپ رایگان / پیامک)،
    رمز ادمین و صفحهٔ مدیریت کامل. همهٔ متن‌ها دری.
-   داده‌ها از items.js (پیش‌فرض) + localStorage (تغییرهای ادمین). */
+   داده‌ها از items.js (پیش‌فرض) + localStorage (تغییرهای ادمین).
+   همگام‌سازی ابری با Firebase Firestore (طرح رایگان): تغییرهای ادمین
+   به همهٔ موبایل‌ها می‌رسد؛ هنگام باز شدن اپ، اگر محتوای تازه باشد،
+   پیام به‌روزرسانی نشان داده می‌شود. آفلاین هم با دادهٔ محلی کار می‌کند. */
 
 
 /* ================= داده ================= */
@@ -17,6 +20,29 @@ const LS_PIN_SETUP = "negin2.pinSetup";
 const LS_PIN_DEFAULT = "negin2.pinDefault";
 
 const DEFAULT_PIN = "123456";
+
+
+/* ================= همگام‌سازی ابری — Firebase Firestore (طرح رایگان) ================= */
+
+/* پروژه: Negin Bayat (extended-poetry-460817-j3) — طرح Spark رایگان.
+   کلید apiKey در تنظیمات وب Firebase عمومی است؛ امنیت از راه قوانین
+   Firestore (فقط کاربران واردشده) + رمز ادمین در خود اپ تامین می‌شود. */
+
+const LS_CONTENT_VER = "negin2.contentVersion";
+const LS_PENDING_SYNC = "negin2.pendingSync";
+const LS_DISMISSED_VER = "negin2.dismissedVersion";
+
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBPxMxrXFnhE2D48Zv6tFgLyWeJyUmmqKk",
+  authDomain: "extended-poetry-460817-j3.firebaseapp.com",
+  projectId: "extended-poetry-460817-j3",
+  storageBucket: "extended-poetry-460817-j3.firebasestorage.app",
+  messagingSenderId: "379769641738",
+  appId: "1:379769641738:web:741db7e1319670c30df8f3"
+};
+
+const CLOUD_COLLECTION = "app";
+const CLOUD_DOC = "content";
 
 
 function cloneDefaults() {
@@ -80,7 +106,7 @@ function loadData() {
 }
 
 
-function saveData() {
+function saveDataLocal() {
 
   localStorage.setItem(
     LS_DATA,
@@ -90,11 +116,450 @@ function saveData() {
 }
 
 
+/* ذخیرهٔ محلی + فرستادن به ابر (ادمین) */
+
+function saveData() {
+
+  saveDataLocal();
+
+  pushContentToCloud();
+
+}
+
+
 let store = {
 
   categories: loadData()
 
 };
+
+
+let cloudReady = false;
+
+let cloudBusy = false;
+
+let pendingRemoteData = null;
+
+
+function getLocalVersion() {
+
+  const v =
+    parseInt(
+      localStorage.getItem(LS_CONTENT_VER) || "0",
+      10
+    );
+
+  return isNaN(v) ? 0 : v;
+
+}
+
+
+function setLocalVersion(v) {
+
+  localStorage.setItem(
+    LS_CONTENT_VER,
+    String(v)
+  );
+
+}
+
+
+function withTimeout(promise, ms) {
+
+  return Promise.race([
+
+    promise,
+
+    new Promise(function (resolve, reject) {
+
+      setTimeout(
+        function () {
+
+          reject(new Error("timeout"));
+
+        },
+        ms
+      );
+
+    })
+
+  ]);
+
+}
+
+
+function initCloud() {
+
+  return new Promise(function (resolve) {
+
+    if (typeof firebase === "undefined") {
+
+      resolve(false);
+
+      return;
+
+    }
+
+
+    let done = false;
+
+
+    function finish(ok) {
+
+      if (!done) {
+
+        done = true;
+
+        resolve(ok);
+
+      }
+
+    }
+
+
+    try {
+
+      if (!firebase.apps.length) {
+
+        firebase.initializeApp(FIREBASE_CONFIG);
+
+      }
+
+
+      if (cloudReady) {
+
+        finish(true);
+
+        return;
+
+      }
+
+
+      firebase.auth()
+        .signInAnonymously()
+        .then(function () {
+
+          cloudReady = true;
+
+          finish(true);
+
+        })
+        .catch(function () {
+
+          finish(false);
+
+        });
+
+
+      setTimeout(
+        function () {
+
+          finish(cloudReady);
+
+        },
+        8000
+      );
+
+    } catch (e) {
+
+      finish(false);
+
+    }
+
+  });
+
+}
+
+
+function cloudAvailable() {
+
+  return (
+    typeof firebase !== "undefined" &&
+    firebase.apps &&
+    firebase.apps.length > 0 &&
+    cloudReady
+  );
+
+}
+
+
+/* فرستادن فهرست فعلی به ابر (فقط ادمین، هنگام ذخیره) */
+
+function pushContentToCloud() {
+
+  if (!cloudAvailable() || cloudBusy) {
+
+    localStorage.setItem(LS_PENDING_SYNC, "1");
+
+    return;
+
+  }
+
+
+  cloudBusy = true;
+
+  const version = Date.now();
+
+
+  firebase.firestore()
+    .collection(CLOUD_COLLECTION)
+    .doc(CLOUD_DOC)
+    .set({
+
+      version: version,
+
+      updatedAt: new Date().toISOString(),
+
+      categories: store.categories
+
+    })
+    .then(function () {
+
+      cloudBusy = false;
+
+      setLocalVersion(version);
+
+      localStorage.removeItem(LS_PENDING_SYNC);
+
+    })
+    .catch(function () {
+
+      cloudBusy = false;
+
+      localStorage.setItem(LS_PENDING_SYNC, "1");
+
+    });
+
+}
+
+
+function validCategories(data) {
+
+  return (
+    data &&
+    Array.isArray(data.categories) &&
+    data.categories.length > 0 &&
+    data.categories.every(
+      function (cat) {
+
+        return (
+          cat &&
+          typeof cat.name === "string" &&
+          Array.isArray(cat.items)
+        );
+
+      }
+    )
+  );
+
+}
+
+
+/* جایگزینی فهرست محلی با فهرست ابری (بدون فرستادن دوباره) */
+
+function applyRemoteContent(data) {
+
+  if (!validCategories(data)) {
+
+    return;
+
+  }
+
+
+  store.categories =
+    JSON.parse(JSON.stringify(data.categories));
+
+  saveDataLocal();
+
+  setLocalVersion(data.version || Date.now());
+
+  armedCategoryId = null;
+
+  renderCategories();
+
+  onSearchInput();
+
+}
+
+
+function showUpdatePrompt(data) {
+
+  pendingRemoteData = data;
+
+  const ov = $("updateOverlay");
+
+  if (ov) {
+
+    ov.hidden = false;
+
+  }
+
+}
+
+
+function dismissUpdatePrompt() {
+
+  if (
+    pendingRemoteData &&
+    pendingRemoteData.version
+  ) {
+
+    localStorage.setItem(
+      LS_DISMISSED_VER,
+      String(pendingRemoteData.version)
+    );
+
+  }
+
+
+  pendingRemoteData = null;
+
+  const ov = $("updateOverlay");
+
+  if (ov) {
+
+    ov.hidden = true;
+
+  }
+
+}
+
+
+function applyCloudUpdate() {
+
+  if (pendingRemoteData) {
+
+    applyRemoteContent(pendingRemoteData);
+
+    pendingRemoteData = null;
+
+  }
+
+
+  const ov = $("updateOverlay");
+
+  if (ov) {
+
+    ov.hidden = true;
+
+  }
+
+}
+
+
+/* بررسی به‌روزرسانی هنگام باز شدن اپ (و برگشت به خانه) */
+
+async function syncOnBoot() {
+
+  if (!navigator.onLine) {
+
+    return;
+
+  }
+
+
+  if (window.__syncPrompted) {
+
+    return;
+
+  }
+
+
+  const ok = await initCloud();
+
+  if (!ok) {
+
+    return;
+
+  }
+
+
+  try {
+
+    if (
+      localStorage.getItem(LS_PENDING_SYNC) === "1"
+    ) {
+
+      pushContentToCloud();
+
+    }
+
+
+    const doc = await withTimeout(
+
+      firebase.firestore()
+        .collection(CLOUD_COLLECTION)
+        .doc(CLOUD_DOC)
+        .get(),
+
+      8000
+
+    );
+
+
+    if (!doc.exists) {
+
+      /* هنوز سندی در ابر نیست: فهرست فعلی را بفرست */
+
+      pushContentToCloud();
+
+      return;
+
+    }
+
+
+    const data = doc.data();
+
+    const remoteVersion =
+      data && data.version ? data.version : 0;
+
+    const localVersion = getLocalVersion();
+
+
+    if (localVersion === 0) {
+
+      const raw = localStorage.getItem(LS_DATA);
+
+      if (raw) {
+
+        /* این موبایل پیش از این تغییرهای ادمین دارد: همان را به ابر بفرست */
+
+        pushContentToCloud();
+
+      } else {
+
+        /* اولین اجرا روی این موبایل: نسخهٔ ابری را بی‌صدا بپذیر */
+
+        applyRemoteContent(data);
+
+      }
+
+      return;
+
+    }
+
+
+    const dismissed =
+      localStorage.getItem(LS_DISMISSED_VER) || "";
+
+    if (
+      remoteVersion > localVersion &&
+      String(remoteVersion) !== dismissed
+    ) {
+
+      window.__syncPrompted = true;
+
+      showUpdatePrompt(data);
+
+    }
+
+  } catch (e) {
+
+    /* آفلاین یا خطا — بی‌صدا با دادهٔ محلی ادامه بده */
+
+  }
+
+}
 
 
 function findCategory(catId) {
@@ -632,6 +1097,8 @@ function goHome() {
   onSearchInput();
 
   showView("view-home");
+
+  syncOnBoot();
 
 }
 
@@ -2574,9 +3041,15 @@ function resetToDefaults() {
   button.textContent = "برگرداندن به پیش‌فرض‌ها";
 
 
-  localStorage.removeItem(LS_DATA);
-
   store.categories = cloneDefaults();
+
+  saveData();
+
+  /* فهرست محلی تازه‌تر از ابر است تا بازگشت، جای آن را نگیرد */
+
+  setLocalVersion(Date.now());
+
+  localStorage.removeItem(LS_DISMISSED_VER);
 
   adminCategoryId = null;
 
@@ -2693,5 +3166,7 @@ if ("serviceWorker" in navigator) {
   renderCategories();
 
   showView("view-home");
+
+  syncOnBoot();
 
 })();
