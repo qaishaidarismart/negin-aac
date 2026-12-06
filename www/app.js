@@ -1,4 +1,4 @@
-/* نگین AAC v2.0.0
+/* نگین AAC v2.0.1
    ۲۲ بخش، ۱۳۲ آیتم — دکمه‌های بزرگ شیشه‌ای، جریان دوضربه‌ای،
    آموزش املا با انیمیشن، جستجو، ورود با شماره تماس (واتساپ رایگان / پیامک)،
    رمز ادمین و صفحهٔ مدیریت کامل. همهٔ متن‌ها دری.
@@ -16,7 +16,7 @@ const LS_PIN = "negin2.adminPin";
 const LS_PIN_SETUP = "negin2.pinSetup";
 const LS_PIN_DEFAULT = "negin2.pinDefault";
 
-const DEFAULT_PIN = "1234";
+const DEFAULT_PIN = "123456";
 
 
 function cloneDefaults() {
@@ -217,27 +217,140 @@ function spellingLetters(name) {
 
 /* ================= صدا — اول پلاگین بومی، بعد مرورگر (مثل v1.0.1) ================= */
 
-function speak(text) {
+/* باز کردن لینک بیرونی در برنامهٔ مربوطه (واتساپ، پیامک، پلی‌استور) */
+function openExternal(url) {
 
-  if (window.TTS && typeof window.TTS.speak === "function") {
+  try {
 
-    window.TTS.speak(
-      {
-        text: text,
-        locale: "fa-IR",
-        rate: 0.75
-      },
-      function () {},
-      function () {
-        speakWeb(text);
-      }
-    );
+    if (
+      window.cordova &&
+      cordova.InAppBrowser &&
+      cordova.InAppBrowser.open
+    ) {
+
+      cordova.InAppBrowser.open(url, "_system");
+
+      return;
+
+    }
+
+  } catch (e) {}
+
+
+  try {
+
+    window.open(url, "_system");
+
+    return;
+
+  } catch (e) {}
+
+
+  window.location.href = url;
+
+}
+
+
+/* راهنمای نصب صدای فارسی — یک بار در هر بار باز شدن اپ نشان داده می‌شود */
+function showVoiceHelp() {
+
+  if (window.__voiceHelpShown) {
 
     return;
 
   }
 
-  speakWeb(text);
+  window.__voiceHelpShown = true;
+
+  var bar = $("voiceHelpBar");
+
+  if (bar) {
+
+    bar.hidden = false;
+
+  }
+
+}
+
+
+function hideVoiceHelp() {
+
+  var bar = $("voiceHelpBar");
+
+  if (bar) {
+
+    bar.hidden = true;
+
+  }
+
+}
+
+
+/* پخش با پلاگین بومی: fa-IR ← fa ← بدون زبان (صدای پیش‌فرض دستگاه) */
+function speakNative(text, onOk, onFail) {
+
+  if (
+    !window.TTS ||
+    typeof window.TTS.speak !== "function"
+  ) {
+
+    onFail();
+
+    return;
+
+  }
+
+
+  var locales = ["fa-IR", "fa", null];
+
+  var i = 0;
+
+
+  function attempt() {
+
+    if (i >= locales.length) {
+
+      onFail();
+
+      return;
+
+    }
+
+
+    var opts = {
+      text: text,
+      rate: 0.75
+    };
+
+    if (locales[i]) {
+
+      opts.locale = locales[i];
+
+    }
+
+    i++;
+
+    window.TTS.speak(opts, onOk, attempt);
+
+  }
+
+
+  attempt();
+
+}
+
+
+function speak(text) {
+
+  speakNative(
+    text,
+    function () {},
+    function () {
+
+      speakWeb(text);
+
+    }
+  );
 
 }
 
@@ -246,15 +359,7 @@ function speakWeb(text) {
 
   if (!("speechSynthesis" in window)) {
 
-    if (!window.__ttsWarned) {
-
-      window.__ttsWarned = true;
-
-      alert(
-        "دستگاه شما از پخش صدا پشتیبانی نمی‌کند. لطفاً Google Text-to-Speech را نصب کنید."
-      );
-
-    }
+    showVoiceHelp();
 
     return;
 
@@ -274,6 +379,50 @@ function speakWeb(text) {
   utterance.pitch = 1;
 
   speechSynthesis.speak(utterance);
+
+}
+
+
+/* آزمایش صدا از صفحهٔ «درباره» */
+function testVoice() {
+
+  var msg = $("voiceTestMsg");
+
+  if (msg) {
+
+    msg.textContent = "🔊 در حال پخش…";
+
+    msg.hidden = false;
+
+  }
+
+
+  speakNative(
+    "سلام! من نگین هستم. هر کودک، یک صدا.",
+    function () {
+
+      if (msg) {
+
+        msg.textContent = "✅ صدا پخش شد.";
+
+      }
+
+    },
+    function () {
+
+      speakWeb("سلام! من نگین هستم. هر کودک، یک صدا.");
+
+      if (msg) {
+
+        msg.textContent =
+          "اگر صدا را نشنیدید، دکمهٔ «نصب صدای فارسی» را بزنید.";
+
+      }
+
+      showVoiceHelp();
+
+    }
+  );
 
 }
 
@@ -301,31 +450,19 @@ function speakAsync(text, maxMs) {
     }
 
 
-    if (window.TTS && typeof window.TTS.speak === "function") {
+    speakNative(
+      text,
+      finish,
+      function () {
 
-      window.TTS.speak(
-        {
-          text: text,
-          locale: "fa-IR",
-          rate: 0.75
-        },
-        finish,
-        function () {
+        speakWebAsync(text, maxMs)
+          .then(finish);
 
-          speakWebAsync(text, maxMs)
-            .then(finish);
+      }
+    );
 
-        }
-      );
 
-      setTimeout(finish, maxMs);
-
-    } else {
-
-      speakWebAsync(text, maxMs)
-        .then(finish);
-
-    }
+    setTimeout(finish, maxMs);
 
   });
 
@@ -1176,6 +1313,38 @@ function buildOtpLinks(phone, code) {
     "?body=" +
     encodeURIComponent(text);
 
+
+  /* باز کردن واتساپ/پیامک در برنامهٔ خودش، نه داخل اپ */
+
+  $("waLink").onclick = function (e) {
+
+    if (e) {
+
+      e.preventDefault();
+
+    }
+
+    openExternal($("waLink").href);
+
+    return false;
+
+  };
+
+
+  $("smsLink").onclick = function (e) {
+
+    if (e) {
+
+      e.preventDefault();
+
+    }
+
+    openExternal($("smsLink").href);
+
+    return false;
+
+  };
+
 }
 
 
@@ -1212,6 +1381,8 @@ function sendOtpCode() {
 
   buildOtpLinks(phone, code);
 
+  $("otpCodeShown").textContent = toDariDigits(code);
+
 
   $("otpStepPhone").hidden = true;
 
@@ -1237,6 +1408,95 @@ function resendOtpCode() {
 
 
   buildOtpLinks(phone, code);
+
+  $("otpCodeShown").textContent = toDariDigits(code);
+
+}
+
+
+function copyOtpCode() {
+
+  const code =
+    localStorage.getItem(LS_OTP) || "";
+
+  if (!code) {
+
+    return;
+
+  }
+
+
+  const btn = $("copyOtpButton");
+
+
+  function done() {
+
+    if (btn) {
+
+      btn.textContent = "✅ کاپی شد";
+
+      setTimeout(
+        function () {
+
+          btn.textContent = "📋 کاپی کد";
+
+        },
+        2000
+      );
+
+    }
+
+  }
+
+
+  if (
+    navigator.clipboard &&
+    navigator.clipboard.writeText
+  ) {
+
+    navigator.clipboard
+      .writeText(code)
+      .then(done, function () {
+
+        fallbackCopy(code);
+
+        done();
+
+      });
+
+  } else {
+
+    fallbackCopy(code);
+
+    done();
+
+  }
+
+}
+
+
+function fallbackCopy(text) {
+
+  try {
+
+    const ta =
+      document.createElement("textarea");
+
+    ta.value = text;
+
+    ta.style.position = "fixed";
+
+    ta.style.opacity = "0";
+
+    document.body.appendChild(ta);
+
+    ta.select();
+
+    document.execCommand("copy");
+
+    document.body.removeChild(ta);
+
+  } catch (e) {}
 
 }
 
@@ -1359,10 +1619,10 @@ function saveAdminPinSetup() {
   const errorEl = $("pinSetupError");
 
 
-  if (!/^[0-9]{4}$/.test(pin)) {
+  if (!/^[0-9]{6}$/.test(pin)) {
 
     errorEl.textContent =
-      "رمز باید دقیقاً ۴ رقم باشد.";
+      "رمز باید دقیقاً ۶ رقم باشد.";
 
     errorEl.hidden = false;
 
@@ -2207,9 +2467,9 @@ function changeAdminPin() {
   }
 
 
-  if (!/^[0-9]{4}$/.test(newPin)) {
+  if (!/^[0-9]{6}$/.test(newPin)) {
 
-    msgEl.textContent = "رمز تازه باید دقیقاً ۴ رقم باشد.";
+    msgEl.textContent = "رمز تازه باید دقیقاً ۶ رقم باشد.";
 
     msgEl.className = "error-text";
 
