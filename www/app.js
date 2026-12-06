@@ -1,8 +1,10 @@
-/* نگین AAC v2.1.0
+/* نگین AAC v2.2.0
    ۲۲ بخش، ۱۳۲ آیتم — دکمه‌های بزرگ شیشه‌ای، جریان دوضربه‌ای،
    آموزش املا با انیمیشن، جستجو، ورود با شماره تماس (واتساپ رایگان / پیامک)،
    رمز ادمین و صفحهٔ مدیریت کامل. همهٔ متن‌ها دری.
    داده‌ها از items.js (پیش‌فرض) + localStorage (تغییرهای ادمین).
+   صدای ضبط‌شدهٔ داخلی: همهٔ متن‌های ثابت (بخش، آیتم، راهنما، حروف، خوش‌آمد)
+   با فایل صوتی فارسی (www/audio/) پخش می‌شوند؛ TTS بومی فقط برای متن‌های تازهٔ ادمین است.
    همگام‌سازی ابری با Firebase Firestore (طرح رایگان): تغییرهای ادمین
    به همهٔ موبایل‌ها می‌رسد؛ هنگام باز شدن اپ، اگر محتوای تازه باشد،
    پیام به‌روزرسانی نشان داده می‌شود. آفلاین هم با دادهٔ محلی کار می‌کند. */
@@ -805,20 +807,154 @@ function speakNative(text, onOk, onFail) {
 }
 
 
-function speak(text) {
+/* صدای ضبط‌شدهٔ داخلی (v2.2.0): اگر برای این متن فایل صوتی داریم، اول آن را پخش کن.
+   برمی‌گرداند Promise<boolean>: true یعنی فایل پخش شد، false یعنی نقشه/فایل نیست یا پخش نشد —
+   در آن صورت زنجیرهٔ TTS بومی مثل قبل استفاده می‌شود. */
 
-  speakNative(
-    text,
-    function () {},
-    function () {
+var __audioEl = null;
 
-      speakWeb(text);
+
+function playMappedAudio(text) {
+
+  try {
+
+    if (
+      typeof NEGN_AUDIO_MAP === "undefined" ||
+      !NEGN_AUDIO_MAP
+    ) {
+
+      return Promise.resolve(false);
 
     }
-  );
+
+
+    var file = NEGN_AUDIO_MAP[text];
+
+    if (!file) {
+
+      return Promise.resolve(false);
+
+    }
+
+
+    return new Promise(function (resolve) {
+
+      try {
+
+        if (__audioEl) {
+
+          __audioEl.pause();
+
+          __audioEl = null;
+
+        }
+
+      } catch (e) {}
+
+
+      var a;
+
+      try {
+
+        a = new Audio(file);
+
+      } catch (e) {
+
+        resolve(false);
+
+        return;
+
+      }
+
+
+      var done = false;
+
+      function fin(ok) {
+
+        if (!done) {
+
+          done = true;
+
+          resolve(ok);
+
+        }
+
+      }
+
+
+      a.onended = function () {
+
+        fin(true);
+
+      };
+
+      a.onerror = function () {
+
+        fin(false);
+
+      };
+
+
+      try {
+
+        var p = a.play();
+
+        if (p && typeof p.catch === "function") {
+
+          p.catch(function () {
+
+            fin(false);
+
+          });
+
+        }
+
+      } catch (e) {
+
+        fin(false);
+
+        return;
+
+      }
+
+
+      __audioEl = a;
+
+    });
+
+  } catch (e) {
+
+    return Promise.resolve(false);
+
+  }
 
 }
 
+
+function speak(text) {
+
+  playMappedAudio(text).then(function (ok) {
+
+    if (ok) {
+
+      return;
+
+    }
+
+
+    speakNative(
+      text,
+      function () {},
+      function () {
+
+        speakWeb(text);
+
+      }
+    );
+
+  });
+
+}
 
 function speakWeb(text) {
 
@@ -862,9 +998,13 @@ function testVoice() {
   }
 
 
-  speakNative(
-    "سلام! من نگین هستم. هر کودک، یک صدا.",
-    function () {
+  var greeting =
+    "سلام! من نگین هستم. هر کودک، یک صدا.";
+
+
+  playMappedAudio(greeting).then(function (ok) {
+
+    if (ok) {
 
       if (msg) {
 
@@ -872,25 +1012,41 @@ function testVoice() {
 
       }
 
-    },
-    function () {
-
-      speakWeb("سلام! من نگین هستم. هر کودک، یک صدا.");
-
-      if (msg) {
-
-        msg.textContent =
-          "اگر صدا را نشنیدید، دکمهٔ «نصب صدای فارسی» را بزنید.";
-
-      }
-
-      showVoiceHelp();
+      return;
 
     }
-  );
+
+
+    speakNative(
+      greeting,
+      function () {
+
+        if (msg) {
+
+          msg.textContent = "✅ صدا پخش شد.";
+
+        }
+
+      },
+      function () {
+
+        speakWeb(greeting);
+
+        if (msg) {
+
+          msg.textContent =
+            "اگر صدا را نشنیدید، دکمهٔ «نصب صدای فارسی» را بزنید.";
+
+        }
+
+        showVoiceHelp();
+
+      }
+    );
+
+  });
 
 }
-
 
 /* نسخهٔ promise برای زنجیرهٔ املا: هر حرف بعد از تمام شدن حرف قبل */
 
@@ -915,16 +1071,36 @@ function speakAsync(text, maxMs) {
     }
 
 
-    speakNative(
-      text,
-      finish,
-      function () {
+    playMappedAudio(text).then(function (ok) {
 
-        speakWebAsync(text, maxMs)
-          .then(finish);
+      if (done) {
+
+        return;
 
       }
-    );
+
+
+      if (ok) {
+
+        finish();
+
+        return;
+
+      }
+
+
+      speakNative(
+        text,
+        finish,
+        function () {
+
+          speakWebAsync(text, maxMs)
+            .then(finish);
+
+        }
+      );
+
+    });
 
 
     setTimeout(finish, maxMs);
@@ -932,7 +1108,6 @@ function speakAsync(text, maxMs) {
   });
 
 }
-
 
 function speakWebAsync(text, maxMs) {
 
@@ -1012,6 +1187,19 @@ function stopSpeech() {
 
   try {
 
+    if (__audioEl) {
+
+      __audioEl.pause();
+
+      __audioEl = null;
+
+    }
+
+  } catch (e) {}
+
+
+  try {
+
     if ("speechSynthesis" in window) {
 
       speechSynthesis.cancel();
@@ -1035,7 +1223,6 @@ function stopSpeech() {
   } catch (e) {}
 
 }
-
 
 /* ================= ناوبری بین صفحه‌ها ================= */
 
