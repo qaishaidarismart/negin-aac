@@ -2,7 +2,7 @@
 
 <widget
   id="org.negin.aac"
-  version="1.0.1"
+  version="2.0.0"
 
   xmlns="http://www.w3.org/ns/widgets"
   xmlns:cdv="http://cordova.apache.org/ns/1.0"
@@ -20,9 +20,20 @@
 
   <content src="index.html" />
 
+  <!-- آیکن پیش‌فرض اپ از لوگوی نگین -->
+  <icon src="res/icon.png" />
+
   <access origin="*" />
 
   <allow-navigation href="*" />
+
+  <!-- لینک‌های خارجی: واتساپ و پیامک برای کد ورود -->
+  <allow-intent href="http://*/*" />
+  <allow-intent href="https://*/*" />
+  <allow-intent href="tel:*" />
+  <allow-intent href="sms:*" />
+  <allow-intent href="mailto:*" />
+  <allow-intent href="geo:*" />
 
 
   <plugin
@@ -68,6 +79,18 @@
       name="android-compileSdkVersion"
       value="36"
     />
+
+    <!-- آیکن‌های لانچر از لوگوی نگین -->
+    <icon density="mdpi" src="res/icon/android/icon-mdpi.png" />
+    <icon density="hdpi" src="res/icon/android/icon-hdpi.png" />
+    <icon density="xhdpi" src="res/icon/android/icon-xhdpi.png" />
+    <icon density="xxhdpi" src="res/icon/android/icon-xxhdpi.png" />
+    <icon density="xxxhdpi" src="res/icon/android/icon-xxxhdpi.png" />
+    <icon density="mdpi" background="res/icon/android/background-mdpi.png" foreground="res/icon/android/foreground-mdpi.png" />
+    <icon density="hdpi" background="res/icon/android/background-hdpi.png" foreground="res/icon/android/foreground-hdpi.png" />
+    <icon density="xhdpi" background="res/icon/android/background-xhdpi.png" foreground="res/icon/android/foreground-xhdpi.png" />
+    <icon density="xxhdpi" background="res/icon/android/background-xxhdpi.png" foreground="res/icon/android/foreground-xxhdpi.png" />
+    <icon density="xxxhdpi" background="res/icon/android/background-xxxhdpi.png" foreground="res/icon/android/foreground-xxxhdpi.png" />
 
   </platform>
 
