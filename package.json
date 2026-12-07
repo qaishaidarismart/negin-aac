@@ -1,6 +1,6 @@
 {
   "name": "negin-aac",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Negin AAC - Dari Augmentative and Alternative Communication",
   "main": "index.js",
   "scripts": {
